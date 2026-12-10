@@ -1,11 +1,11 @@
 window.DREAMESE_DEFAULT_CONFIG = {
   "version": "0.8.0",
   "brand": {
-    "browserTitle": "dreamese — Architecture & Interior Design",
+    "browserTitle": "Dreamese — Architecture & Interior Design",
     "favicon": "assets/logo/temp-con-bang.svg",
-    "metaDescription": "dreamese — Kiến trúc & Nội thất",
+    "metaDescription": "Dreamese — Kiến trúc & Nội thất",
     "themeColor": "#050505",
-    "name": "dreamese",
+    "name": "Dreamese",
     "tagline": "Kiến trúc & Nội thất",
     "logo": "assets/logo/temp-con-bang.svg",
     "logoLink": "index.html",
