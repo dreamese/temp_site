@@ -1218,7 +1218,7 @@ body.overlay-open { overflow: hidden; }
 .blog-preview-slot.is-preview-loading>.blog-preview-frame{opacity:0;pointer-events:none}
 
 /* Dreamese Studio — Con Bang identity */
-.brand-copy strong { display:block; width:132px; height:40px; background:url('../assets/logo/temp-wordmark.svg?v=amber-1') center left / contain no-repeat; font-size:0; color:transparent; letter-spacing:0; }
+.brand-copy strong { display:block; width:132px; height:40px; background:url('../assets/logo/dreamese-wordmark.svg?v=1') center left / contain no-repeat; font-size:0; color:transparent; letter-spacing:0; }
 .brand-copy small { font-size:9px; }
 @media (max-width:820px) {
   .topbar { grid-template-rows: minmax(0,1fr) 36px; gap:4px; padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left)); }
