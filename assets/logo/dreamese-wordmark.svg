@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 72" role="img" aria-label="Dreamese Studio">
-  <g fill="none" stroke="#f3f1ec" stroke-width="6" stroke-linecap="square" stroke-linejoin="bevel">
+  <g fill="none" stroke="#292823" stroke-width="6" stroke-linecap="square" stroke-linejoin="bevel">
     <path d="M8 13h11q10 0 10 10v9q0 10-10 10H8z"/>
     <path d="M36 42V13h12q9 0 9 8t-9 8H36m11 0 11 13"/>
     <path d="M85 13H64v29h22M65 27h16"/>
@@ -10,5 +10,5 @@
     <path d="M225 13h-21v29h22m-21-15h16"/>
   </g>
   <path fill="#EBA632" d="M2 8h26l-11 7H2z"/>
-  <text x="120" y="66" fill="#f3f1ec" font-family="Arial,sans-serif" font-size="15" letter-spacing="9" text-anchor="middle">STUDIO</text>
+  <text x="120" y="66" fill="#292823" font-family="Arial,sans-serif" font-size="15" letter-spacing="9" text-anchor="middle">STUDIO</text>
 </svg>

@@ -94,90 +94,17 @@
 
 
     /* =====================================================
-       1. DỮ LIỆU ĐỐI TÁC
-       Muốn dùng đối tác khác, thêm dữ liệu tại đây và đổi
-       data-partner trong thẻ <body> của trang HTML.
+       1. DREAMese BRAND SLOTS
+       Keep the Dreamese mark and clear former partner slots.
     ===================================================== */
-    const PARTNERS = {
-        mt: {
-            name: "MT Construction",
-            logo: "MT_Logo.webp",
-            url: "https://www.facebook.com/profile.php?id=61576433862099"
-        },
-
-        titan: {
-            name: "TITAN Construction",
-            logo: "TITAN_Logo.webp",
-            url: "https://www.tiktok.com/@quoclinh258"
-        }
-    };
-
-    function injectPartnerFallbackStyles() {
-        if (document.getElementById("project-partner-fallback-styles")) return;
-
-        const style = document.createElement("style");
-        style.id = "project-partner-fallback-styles";
-        style.textContent = `
-            .project-footer-default {
-                display: flex;
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 2px;
-                width: 100%;
-                text-align: left;
-            }
-
-            .project-footer-default__copyright {
-                color: #999;
-                font-size: 17px;
-                line-height: 1.5;
-            }
-
-            .project-footer-default__contact {
-                color: #b48a5a;
-                font-size: 14px;
-                line-height: 1.5;
-            }
-
-            .project-footer-default__contact a {
-                color: inherit;
-                text-decoration: none;
-            }
-
-            .project-footer-default__contact a:hover {
-                color: #d6ad72;
-            }
-
-            [data-brand-slot="hero"]:empty {
-                display: none;
-            }
-
-            @media (max-width: 768px) {
-                .project-footer-default__copyright {
-                    font-size: 14px;
-                }
-
-                .project-footer-default__contact {
-                    font-size: 12px;
-                }
-            }
-        `;
-
-        document.head.appendChild(style);
-    }
-
     function renderPartner() {
-        const partnerCode = (document.body.dataset.partner || "").trim();
-        const partner = PARTNERS[partnerCode];
-
-        injectPartnerFallbackStyles();
-
-        const defaultTemplates = {
+        const templates = {
             header: `
                 <a href="index.html" class="logo-link">
-                    <img src="assets/logo/temp-mark.png" alt="Logo DREAMESE STUDIO">
+                    <img class="brand-mark" src="assets/logo/temp-con-bang.svg" alt="">
                     <div class="logo-stack">
-                        <span class="logo-text">DREAMESE STUDIO</span>
+                        <img class="brand-wordmark" src="assets/logo/dreamese-wordmark.svg" alt="Dreamese Studio">
+                        <span class="brand-tagline">ARCHITECTURE &amp; INTERIOR</span>
                     </div>
                 </a>
             `,
@@ -193,59 +120,6 @@
                         <a href="tel:+84943634758">09 4363 4758</a>
                     </div>
                 </div>
-            `
-        };
-
-        if (!partner) {
-            if (partnerCode) {
-                console.warn(`Không tìm thấy dữ liệu đối tác: ${partnerCode}`);
-            }
-
-            document.querySelectorAll("[data-brand-slot]").forEach((slot) => {
-                const template = defaultTemplates[slot.dataset.brandSlot];
-                if (template !== undefined) slot.innerHTML = template;
-            });
-
-            return;
-        }
-
-        const safeName = partner.name;
-        const partnerLink = (nameTag = "span") => `
-            <a
-                href="${partner.url}"
-                class="partner-link"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Mở trang của ${safeName}"
-            >
-                <img
-                    src="${partner.logo}"
-                    class="collab-logo"
-                    alt="Logo ${safeName}"
-                    loading="lazy"
-                    decoding="async"
-                >
-                <${nameTag} class="collab-name">${safeName}</${nameTag}>
-            </a>
-        `;
-
-        const templates = {
-            header: `
-                <a href="index.html" class="logo-link">
-                    <img src="assets/logo/temp-mark.png" alt="Logo DREAMESE STUDIO">
-                    <div class="logo-stack">
-                        <span class="logo-text">DREAMESE STUDIO</span>
-                        <span class="logo-collab">In collaboration with ${safeName}</span>
-                    </div>
-                </a>
-            `,
-            hero: `
-                <span class="collab-text">In collaboration with</span>
-                ${partnerLink("span")}
-            `,
-            footer: `
-                <span>In collaboration with</span>
-                ${partnerLink("strong")}
             `
         };
 

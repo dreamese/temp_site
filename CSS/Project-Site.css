@@ -460,3 +460,5 @@
 .lb-caption {
     font-family: "Avo", Arial, Helvetica, sans-serif;
 }
+
+.logo-link .brand-mark{width:36px;height:36px;object-fit:contain}.logo-link .brand-wordmark{width:132px;height:40px;object-fit:contain}.logo-link .brand-tagline{font-size:7px;letter-spacing:.2em;color:inherit}

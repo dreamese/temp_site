@@ -8,3 +8,5 @@
 .book-sheet,.book-contact{scroll-margin-top:0}
 #bookPrevious,#bookNext{font-family:Arial,sans-serif}
 .book-collaboration a{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.book-collaboration img{height:17px;width:auto;max-width:65px;object-fit:contain;filter:grayscale(1);opacity:.75}
+
+.book-brand-copy{display:grid;align-content:center;gap:0}.book-brand .book-mark{width:36px;height:36px}.book-brand .book-wordmark{display:block;width:132px;height:40px;object-fit:contain}.book-brand-copy small{font:7px Arial,sans-serif;letter-spacing:.2em;margin-top:0;color:var(--muted)}

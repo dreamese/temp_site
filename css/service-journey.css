@@ -8,3 +8,5 @@
 
 .arrow-icon{width:13px;height:13px;display:inline-block;vertical-align:middle;flex-shrink:0}
 @media(min-width:821px){.journey-end{width:max(650px,100vw)}}
+
+.studio-copy{display:grid;align-content:center;gap:0}.studio .studio-mark{width:36px;height:36px}.studio .studio-wordmark{display:block;width:132px;height:40px;object-fit:contain}.studio-copy small{font-size:7px;letter-spacing:.2em;margin-top:0}
