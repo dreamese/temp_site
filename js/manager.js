@@ -1312,7 +1312,7 @@
         contentBase64: textToBase64(JSON.stringify(prepared.publishedConfig, null, 2))
       }
     ];
-    const commitMessage = 'Update Temp Studio site from Manager';
+    const commitMessage = 'Update Dreamese Studio site from Manager';
     let changedFiles = 0;
 
     for (let index = 0; index < files.length; index += 1) {
