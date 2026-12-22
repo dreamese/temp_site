@@ -1223,7 +1223,7 @@
         'index.html',
         'manager.html',
         'css/site.css',
-        'css/manager.css',
+        'css/manager.css','css/studio-fonts.css',
         'js/site.js',
         'js/store.js',
         'js/manager.js','js/blog-previews.js','CSS/Project-Site.css','JS/Project-Site.js','css/service-journey.css','js/service-journey.js'
@@ -1253,8 +1253,10 @@
       [
         'assets/logo/temp-mark.png',
         'assets/logo/temp-mark-dark.png',
+        'css/Fonts/UTM_Caviar.ttf',
         'css/fonts/UTM_Charlotte.ttf',
-        'css/fonts/UTM_Caviar.ttf'
+        'css/fonts/UTM_Avo.ttf',
+        'css/fonts/UTM_God_WordR.ttf'
       ].forEach((path) => assetPaths.add(path));
 
       let assetIndex = 0;
@@ -1288,7 +1290,7 @@
     }
   }
 
-  const fonts = ['Arial','Georgia','Tahoma','Verdana','Times New Roman','UTM Charlotte','UTM Avo','UTM Caviar'];
+  const fonts = ['Arial','Georgia','Tahoma','Verdana','Times New Roman','UTM Charlotte','UTM Avo','UTM Caviar','UTM God Word'];
   const fontOptions = ['',...fonts].map(value=>({value,label:value||'Theo thiết kế'}));
   let pages = {}, baseline;
   const linked = path => [...config.projects,...config.service.items].some(item=>item.href===path);
@@ -1479,12 +1481,19 @@
       const p=el('p',one('.story-text'));
       control(copy,'Đoạn mới','',v=>p.textContent=v,'textarea').focus();
     });
+    if (!one('link[href^="css/studio-fonts.css"]')) {
+      const sheet=doc.createElement('link');
+      sheet.rel='stylesheet';
+      sheet.setAttribute('href','css/studio-fonts.css?v=1');
+      doc.head.append(sheet);
+    }
     const design=group('Font chữ và kích thước');
     for(const [label,selector] of [['Tiêu đề','h1,h2,h3'],['Nội dung','p,.project-meta,.project-meta span,.project-meta strong']]){
       const nodes=all(selector);
       const sel=control(design,'Font '+label,'',v=>nodes.forEach(a=>a.style.fontFamily=v),'select');
-      for(const f of ['',...fonts.slice(0,5),...(hero?['God','Avo']:[])])sel.add(new Option(f||'Theo mẫu',f));
-      sel.value=nodes[0]?.style.fontFamily.replaceAll('"','')||'';
+      for(const {label,value} of fontOptions) sel.add(new Option(label,value));
+      const current=nodes[0]?.style.fontFamily.replaceAll('"','')||'';
+      sel.value=({God:'UTM God Word',Avo:'UTM Avo'})[current]||current;
       const size=control(design,label+' (px)',parseFloat(nodes[0]?.style.fontSize),v=>nodes.forEach(a=>a.style.fontSize=v?Math.min(120,Math.max(8,+v))+'px':''));
       size.type='number';size.min=8;size.max=120;
     }

@@ -1191,7 +1191,7 @@
 
   function renderAll(initial = true) {
     setCssVariables(config.layout);
-    const allowed = ['Arial','Georgia','Tahoma','Verdana','Times New Roman','UTM Charlotte','UTM Avo','UTM Caviar'];
+    const allowed = ['Arial','Georgia','Tahoma','Verdana','Times New Roman','UTM Charlotte','UTM Avo','UTM Caviar','UTM God Word'];
     for (const key of ['title','body']) {
       const font = config.layout[key+'Font'];
       const root = document.documentElement.style;
