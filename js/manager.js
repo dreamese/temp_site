@@ -1469,21 +1469,44 @@
     const copy=group('Nội dung',true);
     if(creating)el('p',copy,'Điền tên, loại hình, quy mô và diện tích. Ảnh bìa sẽ dùng cho thẻ dự án.');
     const metaLabels=['Loại hình','Quy mô','Diện tích'];
-    const walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT);
+    const story=one('.story-text');
+    function storyField(){
+      const paragraphs=()=>Array.from(story.querySelectorAll(':scope > p'));
+      const old=paragraphs();
+      const value=old.length ? old.map(p=>p.textContent.trim()).join('\n') : story.textContent.trim();
+      const input=control(copy,'Mô tả dự án',value,text=>{
+        const previous=paragraphs();
+        const lines=text ? text.split('\n') : [];
+        story.replaceChildren(...lines.map((line,index)=>{
+          const p=previous[index] || doc.createElement('p');
+          if(!previous[index]){
+            const style=(previous.at(-1)||one('.project-slogan'))?.style;
+            p.style.fontFamily=style?.fontFamily||'';
+            p.style.fontSize=style?.fontSize||'';
+          }
+          p.textContent=line;
+          if(!line.trim()) p.append(doc.createElement('br'));
+          return p;
+        }));
+      },'textarea');
+      input.rows=14;
+      input.className='story-editor';
+      input.placeholder='Nhập mô tả dự án…';
+      el('small',input.parentElement,'Nhấn Enter để tạo đoạn mới. Nhấn Enter hai lần để chừa một dòng trống.');
+    }
+    const walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);
     let n;
     while((n=walker.nextNode())){
+      if(n===story){storyField();continue}
+      if(n.nodeType!==Node.TEXT_NODE || story?.contains(n))continue;
       const node=n,p=node.parentElement;
       if(!p.closest('.story-content,.project-content,.project-contact,main,.journey-intro,.milestone,dialog')||p.closest('button.nav-btn,script,style,svg')||!node.textContent.trim())continue;
       const label=creating&&p.matches('.project-meta span')?metaLabels[all('.project-meta span').indexOf(p)]:p.matches('h1,h2,h3')?'Tiêu đề':p.closest('dialog')?'Chi tiết':p.matches('strong')?'Nhãn':'Nội dung';
       control(copy,label,node.textContent.trim(),v=>node.textContent=' '+v+' ',node.length>70?'textarea':'input');
     }
-    for(const p of all('.project-slogan,.story-text p')){
-      if(!p.textContent.trim())control(copy,p.matches('p.project-slogan')?'Slogan':'Mô tả', '',v=>p.textContent=v,'textarea');
+    for(const p of all('.project-slogan')){
+      if(!p.textContent.trim())control(copy,'Slogan','',v=>p.textContent=v);
     }
-    if(one('.story-text'))action(copy,'＋ Đoạn văn',()=>{
-      const p=el('p',one('.story-text'));
-      control(copy,'Đoạn mới','',v=>p.textContent=v,'textarea').focus();
-    });
     if (!one('link[href^="css/studio-fonts.css"]')) {
       const sheet=doc.createElement('link');
       sheet.rel='stylesheet';
@@ -1493,11 +1516,11 @@
     const design=group('Font chữ và kích thước');
     for(const [label,selector] of [['Tiêu đề','h1,h2,h3'],['Nội dung','p,.project-meta,.project-meta span,.project-meta strong']]){
       const nodes=all(selector);
-      const sel=control(design,'Font '+label,'',v=>nodes.forEach(a=>a.style.fontFamily=v),'select');
+      const sel=control(design,'Font '+label,'',v=>all(selector).forEach(a=>a.style.fontFamily=v),'select');
       for(const {label,value} of fontOptions) sel.add(new Option(label,value));
       const current=nodes[0]?.style.fontFamily.replaceAll('"','')||'';
       sel.value=({God:'UTM God Word',Avo:'UTM Avo'})[current]||current;
-      const size=control(design,label+' (px)',parseFloat(nodes[0]?.style.fontSize),v=>nodes.forEach(a=>a.style.fontSize=v?Math.min(120,Math.max(8,+v))+'px':''));
+      const size=control(design,label+' (px)',parseFloat(nodes[0]?.style.fontSize),v=>all(selector).forEach(a=>a.style.fontSize=v?Math.min(120,Math.max(8,+v))+'px':''));
       size.type='number';size.min=8;size.max=120;
     }
     const imgs=()=>all('.gallery-page img,.milestone img,.intro-art,dialog img').filter(a=>!a.closest('.studio'));
