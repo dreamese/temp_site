@@ -5,39 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111111">
   <title>Dreamese Site Manager — v0.8.0-local-projects</title>
-  <link rel="icon" id="managerFavicon" href="assets/logo/temp-mark.png">
+  <link rel="icon" id="managerFavicon" href="assets/logo/temp-con-bang.svg">
   <link rel="preload" href="css/fonts/UTM_Caviar.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="css/manager.css?v=0.8.0-local-projects-fontsync3">
+  <link rel="stylesheet" href="css/manager.css?v=studio-1">
 </head>
 <body>
   <div class="manager-shell">
     <header class="manager-topbar">
       <div>
         <strong id="managerProductName">Dreamese Site Manager</strong>
-        <span>v0.8.0-local-projects</span>
+        <span>Studio 1.0</span>
       </div>
       <div class="manager-actions">
         <div class="device-edit-switch" id="deviceEditSwitch" aria-label="Chọn giao diện đang chỉnh">
           <button type="button" class="is-active" data-edit-device="desktop">Nội dung Desktop</button>
           <button type="button" data-edit-device="mobile">Nội dung Mobile</button>
         </div>
-        <button type="button" class="ghost-button" id="openWebsite">Mở website</button>
+        <button class="ghost-button" id="draft">Lưu nháp</button><button type="button" class="ghost-button" id="openWebsite">Mở website</button>
         <button type="button" class="ghost-button" id="exportConfig">Sao lưu website</button>
         <label class="ghost-button file-button">Nhập cấu hình<input type="file" id="importConfig" accept="application/json"></label>
-        <button type="button" class="primary-button" id="saveConfig">Lưu thay đổi</button>
+        <button type="button" class="primary-button" id="saveConfig">Xuất bản</button>
       </div>
     </header>
 
     <aside class="manager-sidebar">
       <div class="manager-brand">
-        <img id="managerSidebarLogo" src="assets/logo/temp-mark-dark.png" alt="Logo thương hiệu">
+        <img id="managerSidebarLogo" src="assets/logo/temp-con-bang.svg" alt="Logo thương hiệu">
         <div><strong>Quản trị website</strong><span id="saveStatus">Đang tải dữ liệu…</span></div>
       </div>
       <nav class="manager-tabs" id="managerTabs">
         <button type="button" class="is-active" data-panel="brand">Thương hiệu</button>
         <button type="button" data-panel="about">About Us</button>
-        <button type="button" data-panel="projects">Projects</button>
-        <button type="button" data-panel="service">Service</button>
+        <button type="button" data-panel="projects">Projects · Trang con</button>
+        <button type="button" data-panel="service">Service · Process</button>
         <button type="button" data-panel="media">Blog</button>
         <button type="button" data-panel="news">News</button>
         <button type="button" data-panel="contact">Contact</button>
@@ -66,6 +66,7 @@
 
   <script src="js/default-data.js?v=temp-brand-20261120"></script>
   <script src="js/store.js?v=temp-brand-20261120"></script>
-  <script src="js/manager.js?v=temp-brand-20261120"></script>
+  <script src="js/manager.js?v=studio-1"></script>
 </body>
 </html>
+

@@ -1191,6 +1191,20 @@
 
   function renderAll(initial = true) {
     setCssVariables(config.layout);
+    const allowed = ['Arial','Georgia','Tahoma','Verdana','Times New Roman','UTM Charlotte','UTM Avo','UTM Caviar'];
+    for (const key of ['title','body']) {
+      const font = config.layout[key+'Font'];
+      const root = document.documentElement.style;
+      if (allowed.includes(font)) root.setProperty('--font-'+key, '"'+font+'"');
+      else root.removeProperty('--font-'+key);
+    }
+    let style = document.getElementById('studioFit');
+    if (!style) {
+      style = document.createElement('style');
+      style.id = 'studioFit';
+      document.head.append(style);
+    }
+    style.textContent = config.layout.projectFit === 'contain' ? '.project-card .project-image{object-fit:contain}' : '';
     renderBrand();
     renderAbout();
     renderProjects();
@@ -1222,5 +1236,6 @@
     bindGlobalEvents();
   });
 })();
+
 
 

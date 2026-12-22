@@ -328,6 +328,7 @@
         ${deviceField('Câu mô tả ngắn', `projects.${index}`, 'subtitle', { full: true })}
         ${deviceField('Link chuyển trang', `projects.${index}`, 'href', { full: true })}
         ${deviceImageField('Hình dự án', `projects.${index}`)}
+        <div class="field full"><button type="button" class="primary-button" data-sub="projects.${index}">${pages[item.href]?'Sửa bản nháp':!item.href||item.href==='#'?'Tạo trang con':'Sửa trang con'}</button></div>
       </div>`,
       index,
       'projects',
@@ -341,7 +342,8 @@
         ${deviceField('Nhãn section', 'projectsSection', 'eyebrow')}
         ${deviceField('Tiêu đề section', 'projectsSection', 'title', { full: true })}
       </div>
-      ${repeaterToolbar('projects', 'Thêm dự án', 'project')}
+      <button class="primary-button" id="createPage">＋ Tạo dự án và trang con</button>
+      ${repeaterToolbar('projects', 'Thêm thẻ liên kết', 'project')}
       <div class="repeater-list project-reorder-list">${items}</div>
     </div>`;
   }
@@ -356,6 +358,7 @@
         ${deviceField('Mô tả', `service.items.${index}`, 'summary', { type: 'textarea', full: true })}
         ${deviceField('Link chuyển trang', `service.items.${index}`, 'href', { full: true })}
         ${deviceImageField('Hình vuông / nền chuyển cảnh', `service.items.${index}`)}
+        <div class="field full"><button type="button" class="primary-button" data-sub="service.items.${index}">Sửa trang Process</button></div>
       </div>`,
       index,
       'service.items',
@@ -499,6 +502,11 @@
   function renderLayout() {
     return `<div class="editor-panel">
       ${panelHeading('Kích thước & Font', 'v0.7.3 khóa mỗi section trong đúng một khung nhìn; bạn có thể chỉnh thẻ, khoảng cách và kích thước chữ.')}
+      <div class="field-grid">
+        ${field('Font tiêu đề','layout.titleFont',{type:'select',options:fontOptions})}
+        ${field('Font nội dung','layout.bodyFont',{type:'select',options:fontOptions})}
+        ${field('Ảnh thẻ dự án','layout.projectFit',{type:'select',options:[{value:'cover',label:'Phủ kín'},{value:'contain',label:'Hiện toàn ảnh'}]})}
+      </div>
       <details class="editor-section" open><summary><strong>Chiều cao Header / Footer</strong><span>px</span></summary><div class="editor-section-body"><div class="field-grid">
         ${field('Header desktop', 'layout.headerHeightDesktop', { type: 'range', min: 56, max: 140 })}
         ${field('Footer desktop', 'layout.footerHeightDesktop', { type: 'range', min: 40, max: 140 })}
@@ -583,7 +591,7 @@
   function syncPreview() {
     window.clearTimeout(previewTimer);
     previewTimer = window.setTimeout(() => {
-      preview.contentWindow?.postMessage({ type: 'DREAMESE_PREVIEW_CONFIG', config }, '*');
+      preview.contentWindow?.postMessage({ type: 'DREAMESE_PREVIEW_CONFIG', config }, location.origin);
     }, 90);
   }
 
@@ -758,15 +766,20 @@
       repository: `${repository.owner}/${repository.repo}`
     }));
 
-    let token = sessionStorage.getItem(GITHUB_TOKEN_SESSION_KEY) || '';
-    if (!token) {
-      token = window.prompt(
-        'Dán GitHub Fine-grained Personal Access Token có quyền Contents: Read and write. Token sẽ tự mất khi đóng tab:'
-      ) || '';
-    }
-    token = token.trim();
+    const token = await new Promise(resolve=>{
+      const box=document.createElement('dialog');
+      box.className='authStudio';
+      box.innerHTML='<form method="dialog"><h3>Xuất bản lên GitHub</h3><strong></strong><p>Nhập token giới hạn cho kho này với quyền Contents đọc và ghi. Chỉ dùng trong lần xuất bản này.</p><input type="password" autocomplete="off" aria-label="GitHub token" required autofocus><button value="send" class="primary-button">Xuất bản</button><button formnovalidate value="cancel" class="ghost-button">Hủy</button></form>';
+      box.querySelector('strong').textContent=repository.owner+'/'+repository.repo;
+      document.body.append(box);
+      box.onclose=()=>{
+        resolve(box.returnValue==='send'?box.querySelector('input').value.trim():'');
+        box.remove();
+      };
+      box.showModal();
+    });
     if (!token) throw new DOMException('Chưa nhập GitHub token.', 'AbortError');
-    sessionStorage.setItem(GITHUB_TOKEN_SESSION_KEY, token);
+    sessionStorage.removeItem(GITHUB_TOKEN_SESSION_KEY);
 
     status.textContent = 'Đang kiểm tra kết nối GitHub…';
     const repositoryInfo = await githubRequest(
@@ -1213,15 +1226,21 @@
         'css/manager.css',
         'js/site.js',
         'js/store.js',
-        'js/manager.js'
+        'js/manager.js','js/blog-previews.js','CSS/Project-Site.css','JS/Project-Site.js','css/service-journey.css','js/service-journey.js'
       ];
 
+      for(const item of [...config.projects,...config.service.items]){
+        if (safePage(item.href)&&!pages[item.href]&&!requiredSourceFiles.includes(item.href))requiredSourceFiles.push(item.href);
+      }
       for (let index = 0; index < requiredSourceFiles.length; index += 1) {
         const path = requiredSourceFiles[index];
         status.textContent = `Đang sao lưu ${index + 1}/${requiredSourceFiles.length}: ${path}`;
         files.set(path, await fetchBackupBytes(path, true, backupSource));
       }
 
+      for (const [path,page] of Object.entries(pages)){
+        if(linked(path)&&safePage(path))files.set(path,new TextEncoder().encode(page.html));
+      }
       const configJson = JSON.stringify(prepared.publishedConfig, null, 2);
       files.set('site-config.json', new TextEncoder().encode(configJson));
       files.set('js/default-data.js', new TextEncoder().encode(`window.DREAMESE_DEFAULT_CONFIG = ${configJson};\n`));
@@ -1269,101 +1288,342 @@
     }
   }
 
-  async function putGitHubFile(connection, path, contentBase64, message, skipIfExists = false) {
-    const encodedPath = String(path || '')
-      .split('/')
-      .filter(Boolean)
-      .map((segment) => encodeURIComponent(segment))
-      .join('/');
-    const endpoint = `https://api.github.com/repos/${encodeURIComponent(connection.owner)}/${encodeURIComponent(connection.repo)}/contents/${encodedPath}`;
-    const existing = await githubRequest(
-      `${endpoint}?ref=${encodeURIComponent(connection.branch)}`,
-      { token: connection.token, allowNotFound: true }
-    );
-
-    if (skipIfExists && existing?.sha) return false;
-
-    const normalizedContent = String(contentBase64 || '').replace(/\s/g, '');
-    const existingContent = String(existing?.content || '').replace(/\s/g, '');
-    if (existing?.sha && existingContent && existingContent === normalizedContent) return false;
-
-    const body = {
-      message,
-      content: normalizedContent,
-      branch: connection.branch
-    };
-    if (existing?.sha) body.sha = existing.sha;
-
-    await githubRequest(endpoint, {
-      token: connection.token,
-      method: 'PUT',
-      body
-    });
-    return true;
+  const fonts = ['Arial','Georgia','Tahoma','Verdana','Times New Roman','UTM Charlotte','UTM Avo','UTM Caviar'];
+  const fontOptions = ['',...fonts].map(value=>({value,label:value||'Theo thiết kế'}));
+  let pages = {}, baseline;
+  const linked = path => [...config.projects,...config.service.items].some(item=>item.href===path);
+  const safePage = name => /^[a-z0-9_-]+\.html$/i.test(name) && !/^(manager|index|404)\./i.test(name);
+  async function source(path) {
+    const response = await fetch(path,{cache:'no-store'});
+    if(!response.ok) throw Error('Không tải được '+path);
+    return response.text();
   }
-
-  async function publishConfigToGitHub(connection) {
-    normalizeWorkingConfig();
-    const prepared = await preparePublishedConfig(config);
-    const files = [
-      ...prepared.uploads,
-      {
-        path: GITHUB_CONFIG_PATH,
-        contentBase64: textToBase64(JSON.stringify(prepared.publishedConfig, null, 2))
+  function draftDB(value) {
+    return new Promise((resolve,reject)=>{
+      const db = indexedDB.open('dreamese-studio-v1',1);
+      db.onupgradeneeded=()=>db.result.createObjectStore('draft');
+      db.onerror=()=>reject(db.error);
+      db.onsuccess=()=>{
+        const tx=db.result.transaction('draft',value===undefined?'readonly':'readwrite');
+        const table=tx.objectStore('draft');
+        const op=value===undefined?table.get(location.pathname):table.put(value,location.pathname);
+        tx.oncomplete=()=>resolve(op.result);
+        tx.onabort=()=>reject(tx.error);
+        db.result.close();
+      };
+    });
+  }
+  async function saveDraft(){
+    await draftDB({config,pages,baseline});
+    setDirty(false);
+    status.textContent='Đã lưu nháp trên máy này';
+  }
+  q('#draft').onclick=()=>saveDraft().catch(e=>alert(e.message));
+  editor.addEventListener('click',async e=>{
+    const btn=e.target.closest('[data-sub],#createPage');
+    if (!btn) return;
+    btn.disabled=true;
+    try {
+      const fresh=btn.id==='createPage';
+      const item=fresh?{...templates.project,title:'',image:'',subtitle:'',category:'',description:'',chapter:String(config.projects.length+1).padStart(2,'0')}:getPath(config,btn.dataset.sub);
+      const creating=!item.href||item.href==='#';
+      if(creating&&!fresh&&!btn.dataset.sub.startsWith('projects.')) throw Error('Chưa có đường dẫn Process.');
+      const name=creating?prompt('Tên dự án mới',item.title)?.trim():item.title;
+      if(creating&&!name) return;
+      let path=item.href;
+      if(creating){
+        let slug=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'');
+        slug=prompt('Tên tệp trang con, dùng chữ không dấu, số, - hoặc _',slug)?.trim();
+        if(!slug) return;
+        path=slug.replace(/\.html$/i,'')+'.html';
+        if(linked(path)||pages[path]) throw Error('Tên trang đã dùng.');
       }
-    ];
-    const commitMessage = 'Update Dreamese Studio site from Manager';
-    let changedFiles = 0;
+      if(!safePage(path)) throw Error('Chỉ hỗ trợ tệp HTML trong thư mục gốc của website.');
+      const original=pages[path]?.original ?? (creating?'':await source(path));
+      const doc=new DOMParser().parseFromString(pages[path]?.html||original||await source('SimplePC.html'),'text/html');
+      const one=s=>doc.querySelector(s);
+      if(!one('.story-content,.journey-intro')) throw Error('Trang này chưa dùng mẫu dự án hoặc Process.');
+      if(creating){
+        one('a[href^="bim/"]')?.closest('li').remove();
+        one('h1').textContent=name;
+        doc.title=name+' – Dreamese Studio';
+        one('.project-slogan').textContent=item.subtitle||'';
+        one('.story-text').replaceChildren(doc.createElement('p'));
+        one('.story-text p').textContent=item.description||'';
+        one('.project-content > p')?.remove();
+        one('.project-meta').innerHTML='<span>Loại hình</span><span>Quy mô</span><span>Diện tích</span>';
+        one('.project-meta span').textContent=item.category||'Loại hình';
+        one('.story-bg').removeAttribute('style');
+        one('#galleryTrack').innerHTML='<div class="gallery-page"></div>';
+        one('.project-contact').innerHTML='<h2>Trao đổi về công trình</h2><a href="index.html#contact" style="color:inherit">Liên hệ Dreamese</a>';
+      }
+      editSub(doc,path,original,creating,item,fresh);
+    } catch(err){alert(err.message)} finally{btn.disabled=false}
+  });
 
-    for (let index = 0; index < files.length; index += 1) {
-      const file = files[index];
-      status.textContent = `Đang xuất bản ${index + 1}/${files.length}: ${file.path}`;
-      if (await putGitHubFile(connection, file.path, file.contentBase64, commitMessage, file.skipIfExists)) {
-        changedFiles += 1;
+  function editSub(doc,path,original,creating,item,fresh){
+    const one=s=>doc.querySelector(s), all=s=>Array.from(doc.querySelectorAll(s));
+    const modal=document.createElement('dialog');
+    modal.className='studio';
+    modal.innerHTML='<header><strong></strong><button id="phone">Mobile</button><button id="cancelSub">Hủy</button><button class="primary-button" id="applySub">Áp dụng</button></header><div class="desk"><aside></aside><div class="canvas"><iframe sandbox="allow-scripts" title="Xem thử trang con"></iframe></div></div>';
+    document.body.append(modal);
+    const ui=s=>modal.querySelector(s), frame=ui('iframe'), panel=ui('aside');
+    ui('strong').textContent=path;
+    modal.onclose=()=>modal.remove();
+    ui('#cancelSub').onclick=()=>modal.close();
+    ui('#phone').onclick=e=>{
+      const mobile=frame.classList.toggle('phone');
+      e.target.textContent=mobile?'Desktop':'Mobile';
+    };
+    const html=()=>'<!DOCTYPE html>\n'+doc.documentElement.outerHTML;
+    let timer;
+    function update(){
+      clearTimeout(timer);
+      timer=setTimeout(()=>{frame.srcdoc=html()},350);
+    }
+    function el(tag,parent,label){
+      const node=document.createElement(tag);
+      parent.append(node);
+      if(label) node.textContent=label;
+      return node;
+    }
+    function group(label,open=false){
+      const d=el('details',panel);
+      el('summary',d,label);
+      d.open=open;
+      return d;
+    }
+    function control(parent,label,value,change,tag='input'){
+      const wrap=el('label',parent,label);
+      const input=el(tag,wrap);
+      input.value=value||'';
+      input.oninput=()=>{change(input.value);update()};
+      return input;
+    }
+    function action(parent,label,fn){
+      const button=el('button',parent,label);
+      button.onclick=()=>{fn();update()};
+    }
+    let busy=0;
+    function upload(parent,multiple,fn){
+      const picker=el('input',parent);
+      picker.type='file';
+      picker.accept='image/png,image/jpeg,image/webp,image/avif';
+      picker.multiple=multiple;
+      picker.onchange=async()=>{
+        busy++;
+        ui('#applySub').disabled=true;
+        try{
+          for(const file of picker.files){
+            if(!/^image\/(png|jpeg|webp|avif)$/.test(file.type)||file.size>12*1024*1024) throw Error('Chọn ảnh PNG, JPG, WebP hoặc AVIF tối đa 12 MB mỗi ảnh.');
+            const data=await new Promise((ok,fail)=>{
+              const reader=new FileReader();
+              reader.onload=()=>ok(reader.result);
+              reader.onerror=()=>fail(reader.error);
+              reader.readAsDataURL(file);
+            });
+            fn(data);
+          }
+          update();
+        }catch(err){alert(err.message)}finally{ui('#applySub').disabled=!!(--busy)}
+      };
+    }
+    function media(parent,label,value,change){
+      const box=el('div',parent);
+      box.className='asset';
+      const thumb=el('img',box);
+      thumb.loading='lazy';
+      function show(v){thumb.hidden=!v;if(v)thumb.src=v}
+      show(value);
+      const inp=control(box,label,value.startsWith('data:')?'':value,v=>{
+        v=v.trim();
+        if(/^(?!https?:)[a-z]+:|["'<>\\]/i.test(v))return;
+        show(v);change(v);
+      });
+      inp.placeholder='Đường dẫn ảnh hoặc chọn tệp';
+      upload(box,false,v=>{inp.value='';show(v);change(v)});
+      return box;
+    }
+    const info=group('Thông tin trang',true);
+    control(info,'Tiêu đề tab',doc.title,v=>doc.title=v);
+    const hero=one('.story-bg');
+    let cover=hero?.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]||'';
+    if(hero){
+      function setCover(v){
+        cover=v;
+        hero.style.backgroundImage=v?'linear-gradient(#0003,#000b),url("'+v+'")':'none';
+      }
+      if(creating)setCover(item.image);
+      media(info,'Ảnh bìa',cover,setCover);
+      const y=control(info,'Vị trí dọc ảnh bìa (%)',hero.dataset.heroPositionY||50,v=>{
+        hero.dataset.heroPositionY=v;
+        hero.style.setProperty('background-position','center '+v+'%','important');
+      });
+      y.type='range';
+    }
+    const copy=group('Nội dung',true);
+    if(creating)el('p',copy,'Điền tên, loại hình, quy mô và diện tích. Ảnh bìa sẽ dùng cho thẻ dự án.');
+    const metaLabels=['Loại hình','Quy mô','Diện tích'];
+    const walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT);
+    let n;
+    while((n=walker.nextNode())){
+      const node=n,p=node.parentElement;
+      if(!p.closest('.story-content,.project-content,.project-contact,main,.journey-intro,.milestone,dialog')||p.closest('button.nav-btn,script,style,svg')||!node.textContent.trim())continue;
+      const label=creating&&p.matches('.project-meta span')?metaLabels[all('.project-meta span').indexOf(p)]:p.matches('h1,h2,h3')?'Tiêu đề':p.closest('dialog')?'Chi tiết':p.matches('strong')?'Nhãn':'Nội dung';
+      control(copy,label,node.textContent.trim(),v=>node.textContent=' '+v+' ',node.length>70?'textarea':'input');
+    }
+    for(const p of all('.project-slogan,.story-text p')){
+      if(!p.textContent.trim())control(copy,p.matches('p.project-slogan')?'Slogan':'Mô tả', '',v=>p.textContent=v,'textarea');
+    }
+    if(one('.story-text'))action(copy,'＋ Đoạn văn',()=>{
+      const p=el('p',one('.story-text'));
+      control(copy,'Đoạn mới','',v=>p.textContent=v,'textarea').focus();
+    });
+    const design=group('Font chữ và kích thước');
+    for(const [label,selector] of [['Tiêu đề','h1,h2,h3'],['Nội dung','p,.project-meta,.project-meta span,.project-meta strong']]){
+      const nodes=all(selector);
+      const sel=control(design,'Font '+label,'',v=>nodes.forEach(a=>a.style.fontFamily=v),'select');
+      for(const f of ['',...fonts.slice(0,5),...(hero?['God','Avo']:[])])sel.add(new Option(f||'Theo mẫu',f));
+      sel.value=nodes[0]?.style.fontFamily.replaceAll('"','')||'';
+      const size=control(design,label+' (px)',parseFloat(nodes[0]?.style.fontSize),v=>nodes.forEach(a=>a.style.fontSize=v?Math.min(120,Math.max(8,+v))+'px':''));
+      size.type='number';size.min=8;size.max=120;
+    }
+    const imgs=()=>all('.gallery-page img,.milestone img,.intro-art,dialog img').filter(a=>!a.closest('.studio'));
+    const width=control(design,hero?'Chiều rộng ảnh album mong muốn (px)':'Chiều rộng ảnh (%)',hero?one('#galleryTrack').dataset.imageWidth:parseFloat(imgs()[0]?.style.width),v=>{
+      if(hero){
+        one('#galleryTrack').dataset.imageWidth=v?Math.max(60,Math.min(1600,+v)):'';
+        one('script[src*="Project-Site.js"]').src='JS/Project-Site.js?v=studio-1';
+        return;
+      }
+      for(const img of imgs())img.style.setProperty('width',v?Math.min(hero?1600:100,Math.max(1,+v))+(hero?'px':'%'):'','important');
+    });
+    width.type='number';
+    const gallery=group(hero?'Album ảnh':'Ảnh quy trình',creating);
+    const track=one('#galleryTrack');
+    if(track){
+      el('p',gallery,'Thêm nhiều ảnh từ máy');
+      upload(gallery,true,data=>{
+        const img=el('img',one('.gallery-page'));
+        img.src=data;img.loading='lazy';
+
+        row(img);
+      });
+    }
+    function row(img){
+      const key=img.hasAttribute('data-src')?'data-src':'src';
+      const box=media(gallery,img.alt||'Hình ảnh',img.getAttribute(key)||'',v=>img.setAttribute(key,v));
+      if(track&&img.closest('.gallery-page')){
+        action(box,'↑',()=>{
+          const allImgs=imgs(),prev=allImgs[allImgs.indexOf(img)-1];
+          if(prev){prev.before(img);box.previousElementSibling.before(box)}
+        });
+        action(box,'↓',()=>{
+          const allImgs=imgs(),next=allImgs[allImgs.indexOf(img)+1];
+          if(next){next.after(img);box.nextElementSibling.after(box)}
+        });
+        action(box,'Xóa ảnh',()=>{img.remove();box.remove()});
       }
     }
-
-    return { totalFiles: files.length, changedFiles };
-  }
-
-  async function save() {
-    if (githubPublishInProgress) return;
-    githubPublishInProgress = true;
-
-    const saveButton = q('#saveConfig');
-    const originalLabel = saveButton.textContent;
-    saveButton.disabled = true;
-    saveButton.textContent = 'Đang lưu…';
-
-    try {
-      status.textContent = 'Đang lưu bản dự phòng trên trình duyệt…';
-      normalizeWorkingConfig();
-      await DreameseStore.saveConfig(config);
-      setDirty(false);
-      syncPreview();
-
-      const connection = await getGitHubConnection();
-      const result = await publishConfigToGitHub(connection);
-      status.textContent = result.changedFiles
-        ? `Đã xuất bản ${result.changedFiles} file lên GitHub.`
-        : 'Nội dung trên GitHub đã là bản mới nhất.';
-      showToast('Đã lưu và đồng bộ cho mọi thiết bị.');
-    } catch (error) {
-      console.error(error);
-      if (error?.name === 'AbortError') {
-        status.textContent = 'Đã lưu trên trình duyệt, chưa xuất bản lên GitHub.';
-        showToast('Đã lưu bản dự phòng trên thiết bị này.');
-      } else {
-        if (Number(error?.status) === 401 || Number(error?.status) === 403) {
-          sessionStorage.removeItem(GITHUB_TOKEN_SESSION_KEY);
+    imgs().forEach(row);
+    ui('#applySub').onclick=()=>{
+      if(creating&&!cover)return alert('Hãy chọn ảnh bìa.');
+      if(!one('h1')?.textContent.trim())return alert('Cần có tiêu đề.');
+      if(creating&&track&&!imgs().length)el('img',one('.gallery-page')).src=cover;
+      if(creating){
+        const title=one('h1').textContent.trim();
+        const category=one('.project-meta span')?.textContent.trim()||'';
+        for(const span of all('.project-meta span')){
+          if(metaLabels.includes(span.textContent.trim())||!span.textContent.trim())span.remove();
         }
-        status.textContent = `Đã lưu cục bộ nhưng xuất bản thất bại: ${error?.message || error}`;
-        showToast('Không thể xuất bản lên GitHub.');
+        Object.assign(item,{title,href:path,image:cover,subtitle:one('.project-slogan').textContent.trim(),category:category==='Loại hình'?'':category});
+        delete item.mobile;
+        if(fresh)config.projects.push(item);
       }
-    } finally {
-      githubPublishInProgress = false;
-      saveButton.disabled = false;
-      saveButton.textContent = originalLabel;
+      for(const p of all('.story-text p'))if(!p.textContent.trim()&&!p.children.length)p.remove();
+      pages[path]={original,html:html()};
+      modal.close();
+      normalizeWorkingConfig();renderPanel();setDirty();syncPreview();
+      showToast('Đã áp dụng vào bản làm việc. Chọn Lưu nháp hoặc Xuất bản.');
+    };
+    modal.showModal();update();
+  }
+  async function publishConfigToGitHub(connection){
+    const {token,owner,repo,branch}=connection;
+    const base='https://api.github.com/repos/'+encodeURIComponent(owner)+'/'+encodeURIComponent(repo)+'/git/';
+    const api=(path,body,method=body?'POST':'GET')=>githubRequest(base+path,{token,body,method});
+    const ref='heads/'+encodeURIComponent(branch);
+    const head=(await api('ref/'+ref)).object.sha;
+    const treeId=(await api('commits/'+head)).tree.sha;
+    const root=await api('trees/'+treeId);
+    if(root.truncated)throw Error('Không đọc đủ danh sách trang.');
+    const entries=new Map(root.tree.map(x=>[x.path,x.sha]));
+    async function check(path,expected){
+      if(!expected){
+        if([...entries.keys()].some(p=>p.toLowerCase()===path.toLowerCase()))throw Error('Tên tệp đã tồn tại: '+path);
+        return;
+      }
+      if(entries.has(path)){
+        const file=await api('blobs/'+entries.get(path));
+        if(file.content.replace(/\s/g,'')===textToBase64(expected))return;
+      }
+      throw Error(path+' đã thay đổi trên GitHub. Hãy mở lại bản công khai và đối chiếu bản nháp.');
+    }
+    await check(GITHUB_CONFIG_PATH,baseline);
+    const prepared=await preparePublishedConfig(config);
+    const uploads=new Map(prepared.uploads.map(u=>[u.path,u.contentBase64]));
+    const files={};
+    for(const [path,page] of Object.entries(pages)){
+      if(!linked(path))continue;
+      if(!safePage(path))throw Error('Tên trang không hợp lệ.');
+      await check(path,page.original);
+      let html=page.html;
+      for(const data of new Set(html.match(/data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/gi)||[])){
+        const dest=GITHUB_UPLOAD_DIRECTORY+'/'+await shortHash(data)+'.'+imageExtensionFromDataUrl(data);
+        uploads.set(dest,dataUrlToBase64(data));
+        html=html.replaceAll(data,dest);
+      }
+      files[path]=html;
+    }
+    const next=JSON.stringify(prepared.publishedConfig,null,2);
+    files[GITHUB_CONFIG_PATH]=next;
+    const tree=[];
+    async function add(path,content,encoding){
+      status.textContent='Đang chuẩn bị '+(tree.length+1)+' / '+(uploads.size+Object.keys(files).length);
+      const blob=await api('blobs',{content,encoding});
+      tree.push({path,sha:blob.sha,type:'blob',mode:'100644'});
+    }
+    for(const [path,data] of uploads)await add(path,data,'base64');
+    for(const [path,data] of Object.entries(files))await add(path,data,'utf-8');
+    const updated=await api('trees',{base_tree:treeId,tree});
+    if(updated.sha!==treeId){
+      const commit=await api('commits',{tree:updated.sha,parents:[head],message:'Publish Dreamese pages and media from Studio'});
+      await api('refs/'+ref,{sha:commit.sha,force:false},'PATCH');
+    }
+    baseline=next;
+    config=prepared.publishedConfig;
+    pages={};
+  }
+  async function save(){
+    if(githubPublishInProgress)return;
+    const changed=Object.keys(pages).filter(linked);
+    if(Object.keys(pages).some(path=>!linked(path)))return alert('Có trang nháp đã mất liên kết. Hãy kiểm tra đường dẫn của thẻ trước khi xuất bản.');
+    if(!confirm('Xuất bản trang chủ và '+changed.length+' trang con lên GitHub?\n'+changed.join('\n')))return;
+    githubPublishInProgress=true;
+    q('.manager-shell').inert=true;
+    try{
+      normalizeWorkingConfig();
+      await saveDraft();
+      await publishConfigToGitHub(await getGitHubConnection());
+      await draftDB(null).catch(()=>{});
+      renderPanel();syncPreview();
+      status.textContent='Đã cập nhật GitHub. Chờ Pages triển khai.';
+      showToast('Đã gửi bản cập nhật lên GitHub.');
+    }catch(e){
+      status.textContent='Chưa xuất bản. '+e.message;
+      if(e.name!=='AbortError')alert(status.textContent);
+    }finally{
+      q('.manager-shell').inert=false;
+      githubPublishInProgress=false;
     }
   }
 
@@ -1382,7 +1642,8 @@
         DreameseStore.mergeDeep(DreameseStore.clone(window.DREAMESE_DEFAULT_CONFIG), parsed),
         window.DREAMESE_DEFAULT_CONFIG
       );
-      await DreameseStore.saveConfig(config);
+      pages={};
+      await saveDraft();
       setDirty(false);
       renderPanel();
       syncPreview();
@@ -1396,6 +1657,8 @@
   async function resetDefaults() {
     if (!confirm('Bạn có chắc muốn xóa toàn bộ chỉnh sửa và quay về dữ liệu mặc định?')) return;
     await DreameseStore.clearConfig();
+    pages={};
+    await draftDB(null);
     config = DreameseStore.clone(window.DREAMESE_DEFAULT_CONFIG);
     setDirty(false);
     renderPanel();
@@ -1621,7 +1884,9 @@
         const array = getPath(config, del.dataset.arrayPath);
         const index = Number(del.dataset.index);
         if (array.length <= 1) { showToast('Cần giữ lại ít nhất một mục.'); return; }
+        const removed = array[index];
         array.splice(index, 1);
+        if (!linked(removed.href)) delete pages[removed.href];
         setDirty();
         renderPanelPreservingOpen(openItems);
         syncPreview();
@@ -1632,7 +1897,12 @@
         const openItems = captureOpenItems();
         const array = getPath(config, duplicate.dataset.arrayPath);
         const index = Number(duplicate.dataset.index);
-        array.splice(index + 1, 0, DreameseStore.clone(array[index]));
+        const copy = DreameseStore.clone(array[index]);
+        if (array === config.projects) {
+          copy.href = '#';
+          if (copy.mobile) copy.mobile.href = '#';
+        }
+        array.splice(index + 1, 0, copy);
         setDirty();
         renderPanelPreservingOpen(openItems);
         syncPreview();
@@ -1709,8 +1979,13 @@
   }
 
   async function init() {
-    config = await DreameseStore.loadConfig();
-    status.textContent = 'Đã tải dữ liệu';
+    baseline = await source('site-config.json');
+    config = DreameseStore.normalizeV06(JSON.parse(baseline),window.DREAMESE_DEFAULT_CONFIG);
+    const saved = await draftDB().catch(()=>null);
+    if (saved && confirm('Mở bản nháp trên máy này? Bấm Hủy để xem bản công khai.')) {
+      ({config,pages,baseline}=saved);
+    }
+    status.textContent = saved && config===saved.config?'Đã mở bản nháp':'Đã tải dữ liệu';
     renderPanel();
     updateManagerBrandChrome();
     bindEvents();
@@ -1720,10 +1995,12 @@
   init().catch((error) => {
     console.error(error);
     config = DreameseStore.clone(window.DREAMESE_DEFAULT_CONFIG);
-    status.textContent = 'Dùng dữ liệu mặc định';
+    status.textContent = 'Chưa tải được cấu hình công khai. Hãy tải lại trước khi xuất bản.';
+    q('#saveConfig').disabled = true;
     renderPanel();
     updateManagerBrandChrome();
     bindEvents();
     syncPreview();
   });
 })();
+

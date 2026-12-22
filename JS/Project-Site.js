@@ -393,6 +393,10 @@
         gestureArea.style.touchAction = "pan-y";
 
         function getVisibleColumnCount() {
+            const preferred = Number(track.dataset.imageWidth);
+            if (preferred > 0) {
+                return Math.max(1, Math.min(12, Math.round(topViewport.clientWidth / preferred)));
+            }
             if (window.innerWidth <= 700) return 2;
             if (window.innerWidth <= 1000) return 3;
             return 5;
@@ -847,3 +851,4 @@
         }
     });
 })();
+
