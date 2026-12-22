@@ -1560,34 +1560,23 @@
         }
       },
       {
-        "type": "social",
-        "title": "Website",
+        "type": "business-card",
+        "title": "Info",
         "lines": [
-          "Dreamese Studio — Kiến trúc & Nội thất"
+          "Business Card — Dreamese Studio"
         ],
-        "image": "",
-        "link": "https://dreamese.github.io/temp_site/index.html",
-        "linkLabel": "Truy cập website →",
+        "image": "assets/logo/temp-con-bang-artwork.jpg",
+        "link": "#info-card",
+        "linkLabel": "Xem card visit",
         "mobile": {
-          "title": "Website",
+          "title": "Info",
           "lines": [
-            "Dreamese Studio — Kiến trúc & Nội thất"
+            "Business Card — Dreamese Studio"
           ],
-          "image": "",
-          "link": "https://dreamese.github.io/temp_site/index.html",
-          "linkLabel": "Truy cập website →"
-        },
-        "socialLinks": [
-          {
-            "platform": "website",
-            "label": "Dreamese Studio",
-            "url": "https://dreamese.github.io/temp_site/index.html",
-            "mobile": {
-              "label": "Dreamese Studio",
-              "url": "https://dreamese.github.io/temp_site/index.html"
-            }
-          }
-        ]
+          "image": "assets/logo/temp-con-bang-artwork.jpg",
+          "link": "#info-card",
+          "linkLabel": "Xem card visit"
+        }
       }
     ],
     "mobile": {
@@ -1595,5 +1584,8 @@
       "title": "Dreamese Studio — Đồng hành kiến tạo không gian sống."
     }
   },
-  "contentRevision": "chapter-local-20261116"
+  "contentRevision": "chapter-local-20261116",
+  "sectionVisibility": {
+    "news": false
+  }
 }
