@@ -620,6 +620,12 @@
     function initLightbox() {
         const lightbox = document.getElementById("lightbox");
         const lbImg = document.getElementById("lightboxImg");
+        if (lbImg && !document.getElementById('lbTitle')) {
+            const box = document.createElement('div');
+            box.className = 'lb-caption';
+            box.innerHTML = '<h4 id="lbTitle"></h4><p id="lbDesc"></p>';
+            lbImg.after(box);
+        }
         const lbTitle = document.getElementById("lbTitle");
         const lbDesc = document.getElementById("lbDesc");
         const lbPrev = document.getElementById("lbPrev");
@@ -637,6 +643,14 @@
             return;
         }
 
+        const caption=lbTitle.closest('.lb-caption');
+        if(caption){
+            for(const type of ['wheel','touchstart','touchmove','touchend']){
+                caption.addEventListener(type,event=>{
+                    if(caption.scrollHeight>caption.clientHeight)event.stopPropagation();
+                },{passive:true});
+            }
+        }
         let currentIndex = 0;
         let previousBodyOverflow = "";
         let touchStartX = 0;
@@ -694,6 +708,10 @@
             lbImg.alt = image.alt || "Ảnh công trình Dreamese Studio";
             lbTitle.textContent = image.dataset.title || "";
             lbDesc.textContent = image.dataset.desc || "";
+            if(caption){
+                caption.hidden=!(lbTitle.textContent.trim() || lbDesc.textContent.trim());
+                caption.scrollTop=0;
+            }
 
             if (!lightbox.classList.contains("active")) {
                 previousBodyOverflow = document.body.style.overflow;
@@ -704,6 +722,9 @@
             resetTouchPreview();
             preloadAround(currentIndex);
         }
+
+        const previewIndex=allImages.findIndex(img=>img.dataset.previewCaption==='true');
+        if(previewIndex>=0) openLightbox(previewIndex);
 
         function showNextImage() {
             openLightbox(currentIndex + 1);

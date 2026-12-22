@@ -1384,7 +1384,12 @@
     let timer;
     function update(){
       clearTimeout(timer);
-      timer=setTimeout(()=>{frame.srcdoc=html()},350);
+      timer=setTimeout(()=>{
+        const selected=panel.querySelector('.render-caption:focus')?.closest('.asset')?.galleryImage;
+        if(selected)selected.dataset.previewCaption='true';
+        frame.srcdoc=html();
+        if(selected)delete selected.dataset.previewCaption;
+      },350);
     }
     function el(tag,parent,label){
       const node=document.createElement(tag);
@@ -1527,7 +1532,7 @@
     const width=control(design,hero?'Chiều rộng ảnh album mong muốn (px)':'Chiều rộng ảnh (%)',hero?one('#galleryTrack').dataset.imageWidth:parseFloat(imgs()[0]?.style.width),v=>{
       if(hero){
         one('#galleryTrack').dataset.imageWidth=v?Math.max(60,Math.min(1600,+v)):'';
-        one('script[src*="Project-Site.js"]').src='JS/Project-Site.js?v=studio-1';
+        one('script[src*="Project-Site.js"]').src='JS/Project-Site.js?v=captions-1';
         return;
       }
       for(const img of imgs())img.style.setProperty('width',v?Math.min(hero?1600:100,Math.max(1,+v))+(hero?'px':'%'):'','important');
@@ -1536,7 +1541,10 @@
     const gallery=group(hero?'Album ảnh':'Ảnh quy trình',creating);
     const track=one('#galleryTrack');
     if(track){
+      one('script[src*="Project-Site.js"]')?.setAttribute('src','JS/Project-Site.js?v=captions-1');
+      one('link[href*="Project-Site.css"]')?.setAttribute('href','CSS/Project-Site.css?v=captions-1');
       el('p',gallery,'Thêm nhiều ảnh từ máy');
+      el('small',gallery,'Mở Thuyết minh dưới mỗi ảnh để chỉnh và xem trước. Để trống cả hai ô để ẩn chú thích.');
       upload(gallery,true,data=>{
         const img=el('img',one('.gallery-page'));
         img.src=data;img.loading='lazy';
@@ -1548,6 +1556,25 @@
       const key=img.hasAttribute('data-src')?'data-src':'src';
       const box=media(gallery,img.alt||'Hình ảnh',img.getAttribute(key)||'',v=>img.setAttribute(key,v));
       if(track&&img.closest('.gallery-page')){
+        box.galleryImage=img;
+        const details=el('details',box);
+        const summary=el('summary',details);
+        function refreshCaption(){
+          const title=img.dataset.title?.trim();
+          const desc=img.dataset.desc?.trim();
+          summary.textContent='Thuyết minh · '+(title||desc||'Thêm chú thích').slice(0,48);
+        }
+        refreshCaption();
+        for(const [key,label,tag] of [['title','Tiêu đề ảnh','input'],['desc','Thuyết minh ảnh','textarea']]){
+          const field=control(details,label,img.dataset[key]||'',value=>{
+            if(value.trim())img.dataset[key]=value;
+            else delete img.dataset[key];
+            refreshCaption();
+          },tag);
+          field.className='render-caption';
+          field.placeholder=key==='title'?'Ví dụ: Mặt đứng chính':'Nhập thuyết minh, nhấn Enter để xuống dòng';
+          field.onfocus=update;
+        }
         action(box,'↑',()=>{
           const allImgs=imgs(),prev=allImgs[allImgs.indexOf(img)-1];
           if(prev){prev.before(img);box.previousElementSibling.before(box)}
