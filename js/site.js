@@ -295,14 +295,15 @@
     q('#brandLink').href = safeHref(headerLogoLink, '#projects');
 
     const mainNav = q('#mainNav');
-    mainNav.innerHTML = config.navigation.map((item) => `
+    const menu = config.navigation.filter(item => isVisible(item.target));
+    mainNav.innerHTML = menu.map((item) => `
       <button class="main-nav-link" type="button" data-jump="${escapeHtml(item.target)}">${escapeHtml(deviceValue(item, 'label', item.label))}</button>
     `).join('');
 
     // Tự chia đều toàn bộ chiều ngang theo đúng số mục menu hiện có.
     // Kích thước chữ và khoảng cách ký tự giảm nhẹ khi số mục tăng,
     // nhờ đó menu luôn nằm trên một hàng và không tạo hàng thứ hai.
-    const navigationCount = Math.max(1, config.navigation.length);
+    const navigationCount = Math.max(1, menu.length);
     const baseNavSize = Number(config.layout?.navSize) || 11;
     const desktopNavSize = Math.max(6.4, Math.min(baseNavSize, baseNavSize - Math.max(0, navigationCount - 6) * 0.72));
     const mobileNavSize = Math.max(5.2, Math.min(7.5, 7.5 - Math.max(0, navigationCount - 5) * 0.42));
@@ -717,8 +718,12 @@
     }
   }
 
+  function isVisible(id) {
+    return config.sectionVisibility?.[id] !== false;
+  }
+
   function getSections() {
-    return qa('.page-section');
+    return qa('.page-section:not([hidden])');
   }
 
   function getClosestSectionIndex() {
@@ -755,6 +760,7 @@
     const sections = getSections();
     const index = sections.findIndex((section) => section.id === id);
     if (index >= 0) scrollToSectionIndex(index, behavior);
+    else if (!isVisible(id)) scrollToSectionIndex(Math.max(0, sections.findIndex(s => s.id === 'projects')), behavior);
   }
 
   function enableHorizontalWheel(element) {
@@ -1205,13 +1211,25 @@
       document.head.append(style);
     }
     style.textContent = config.layout.projectFit === 'contain' ? '.project-card .project-image{object-fit:contain}' : '';
+    const previous = getSections()[getClosestSectionIndex()]?.id;
+    let changed = false;
+    for (const section of qa('.page-section')) {
+      const hidden = !isVisible(section.id);
+      if (section.hidden !== hidden) changed = true;
+      section.hidden = hidden;
+    }
+    q('.footer-projects').hidden = !isVisible('projects');
     renderBrand();
-    renderAbout();
-    renderProjects();
-    renderService();
-    renderMedia();
-    renderNews();
-    renderContact();
+    if (isVisible('about')) renderAbout();
+    if (isVisible('projects')) renderProjects();
+    if (isVisible('service')) renderService();
+    if (isVisible('media')) renderMedia();
+    if (isVisible('news')) renderNews();
+    if (isVisible('contact')) renderContact();
+    if (changed && !initial) {
+      sectionWheelLockedUntil = 0;
+      jumpTo(previous || 'projects', 'instant');
+    }
     updateNav();
     if (initial) requestAnimationFrame(() => {
       const hash = location.hash.replace('#', '');

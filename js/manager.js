@@ -558,6 +558,9 @@
   };
 
   function renderPanel() {
+    for (const box of qa('[data-visible]', tabs)) {
+      box.checked = config.sectionVisibility?.[box.dataset.visible] !== false;
+    }
     editor.innerHTML = renderers[activePanel]?.() || renderBrand();
     bindImageDropZones();
   }
@@ -1686,6 +1689,17 @@
       if (editingDevice === 'mobile') preview.style.width = `${Math.min(390, previewStage.clientWidth)}px`;
       else preview.style.width = '100%';
       syncPreview();
+    });
+
+    tabs.addEventListener('change', event => {
+      const box = event.target.closest('[data-visible]');
+      if (!box) return;
+      config.sectionVisibility ??= {};
+      config.sectionVisibility[box.dataset.visible] = box.checked;
+      setDirty();
+      syncPreview();
+      const name = box.closest('.visibility-row').querySelector('button').textContent;
+      showToast((box.checked ? 'Đang hiện ' : 'Đã ẩn ') + name + ' trong bản xem trước.');
     });
 
     tabs.addEventListener('click', (event) => {

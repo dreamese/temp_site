@@ -518,3 +518,9 @@ button:disabled { opacity: .55; cursor: wait; }
 @media(min-width:761px){.manager-shell{grid-template-rows:minmax(58px,auto) minmax(0,1fr)}.manager-topbar{padding-block:6px}}
 
 .studio input::file-selector-button{font:inherit}
+
+.visibility-row { display:flex; align-items:center; flex:none; min-width:0; }
+.manager-tabs .visibility-row button { flex:1; min-width:0; padding-right:4px; }
+.visibility-row label { display:grid; place-items:center; width:32px; min-height:40px; cursor:pointer; }
+.visibility-row input { width:16px; height:16px; margin:0; accent-color:var(--accent); cursor:pointer; }
+.visibility-row:has(input:not(:checked)) button:not(.is-active) { color:var(--muted); }

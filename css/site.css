@@ -1256,3 +1256,5 @@ body.overlay-open { overflow: hidden; }
 .info-card-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; flex-shrink:0; }
 .info-card-actions a { min-height:44px; padding:12px 20px; border:1px solid var(--accent); border-radius:8px; color:var(--accent); font-size:13px; }
 @media(max-width:820px) { .info-card-preview { width:100%; max-height:none; flex-shrink:0; } .info-overlay.is-open { justify-content:flex-start; } .info-card-actions { width:100%; } }
+
+.page-section[hidden], .footer-projects[hidden] { display:none !important; }

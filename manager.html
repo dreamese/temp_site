@@ -8,7 +8,7 @@
   <link rel="icon" id="managerFavicon" href="assets/logo/temp-con-bang.svg">
   <link rel="preload" href="css/Fonts/UTM_Caviar.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/studio-fonts.css?v=1">
-  <link rel="stylesheet" href="css/manager.css?v=studio-fonts-2">
+  <link rel="stylesheet" href="css/manager.css?v=visibility-1">
 </head>
 <body>
   <div class="manager-shell">
@@ -36,12 +36,12 @@
       </div>
       <nav class="manager-tabs" id="managerTabs">
         <button type="button" class="is-active" data-panel="brand">Thương hiệu</button>
-        <button type="button" data-panel="about">About Us</button>
-        <button type="button" data-panel="projects">Projects · Trang con</button>
-        <button type="button" data-panel="service">Service · Process</button>
-        <button type="button" data-panel="media">Blog</button>
-        <button type="button" data-panel="news">News</button>
-        <button type="button" data-panel="contact">Contact</button>
+        <div class="visibility-row"><button type="button" data-panel="about">About Us</button><label title="Hiện About Us trên trang chủ"><input type="checkbox" data-visible="about" aria-label="Hiện About Us trên trang chủ" checked></label></div>
+        <div class="visibility-row"><button type="button" data-panel="projects">Projects · Trang con</button><label title="Hiện Projects · Trang con trên trang chủ"><input type="checkbox" data-visible="projects" aria-label="Hiện Projects · Trang con trên trang chủ" checked></label></div>
+        <div class="visibility-row"><button type="button" data-panel="service">Service · Process</button><label title="Hiện Service · Process trên trang chủ"><input type="checkbox" data-visible="service" aria-label="Hiện Service · Process trên trang chủ" checked></label></div>
+        <div class="visibility-row"><button type="button" data-panel="media">Blog</button><label title="Hiện Blog trên trang chủ"><input type="checkbox" data-visible="media" aria-label="Hiện Blog trên trang chủ" checked></label></div>
+        <div class="visibility-row"><button type="button" data-panel="news">News</button><label title="Hiện News trên trang chủ"><input type="checkbox" data-visible="news" aria-label="Hiện News trên trang chủ" checked></label></div>
+        <div class="visibility-row"><button type="button" data-panel="contact">Contact</button><label title="Hiện Contact trên trang chủ"><input type="checkbox" data-visible="contact" aria-label="Hiện Contact trên trang chủ" checked></label></div>
         <button type="button" data-panel="layout">Kích thước & Font</button>
         <button type="button" data-panel="backup">Sao lưu</button>
       </nav>
@@ -67,7 +67,7 @@
 
   <script src="js/default-data.js?v=temp-brand-20261120"></script>
   <script src="js/store.js?v=temp-brand-20261120"></script>
-  <script src="js/manager.js?v=studio-fonts-2"></script>
+  <script src="js/manager.js?v=visibility-1"></script>
 </body>
 </html>
 
