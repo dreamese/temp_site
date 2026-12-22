@@ -524,3 +524,36 @@ button:disabled { opacity: .55; cursor: wait; }
 .visibility-row label { display:grid; place-items:center; width:32px; min-height:40px; cursor:pointer; }
 .visibility-row input { width:16px; height:16px; margin:0; accent-color:var(--accent); cursor:pointer; }
 .visibility-row:has(input:not(:checked)) button:not(.is-active) { color:var(--muted); }
+
+.studio .album-tools{display:grid;gap:8px;color:#b3b6bc;line-height:1.7;padding-bottom:10px}
+.studio .album-tools button{justify-self:start}
+.studio .album-row{display:grid;grid-template-columns:28px 33% minmax(0,1fr);gap:7px;padding:9px 0;height:166px;border-color:#35373a;position:relative}
+.studio .album-row.moving{opacity:.46}
+.studio .album-row.mark-before{box-shadow:inset 0 2px #e7bd81}
+.studio .album-row.mark-after{box-shadow:inset 0 -2px #e7bd81}
+.studio .album-rail{display:grid;grid-template-rows:1fr 32px;gap:4px}
+.studio .album-row button{display:grid;place-items:center;border:0;padding:0;margin:0;background:transparent;color:#c5c8cc;min-width:0;min-height:0}
+.studio .album-row .grip{touch-action:none;cursor:grab;user-select:none}
+.studio .grip:active{cursor:grabbing}
+.studio .album-rail button:hover{background:#33363b}
+.studio .album-rail .trash:hover{color:#f18c80;background:#382626}
+.studio .album-row .album-tile{background:#000;overflow:hidden;cursor:zoom-in;position:relative;filter:none}
+.studio .album-tile img{position:absolute;inset:0;height:100%;max-height:none;background:#000;pointer-events:none}
+.studio .drop-ready{outline:2px solid #efbf83}
+.studio .album-fields{display:grid;grid-template-rows:36px 1fr;gap:6px;min-height:0}
+.studio .album-fields .render-caption{margin:0;min-height:0;height:100%;padding:6px 9px;font-size:13px;border-color:#393c41;resize:none;background:#212326;color:#e2e4e8}
+.studio .album-fields input.render-caption{background:#2a2d31;color:#fff}
+.studio .render-caption::placeholder{color:#afb2b8}
+.studio .render-caption:focus{outline:1px solid #c8a570}
+.studio .album-menu{position:absolute;z-index:10;padding:5px;background:#25272a;border:1px solid #555;border-radius:9px;box-shadow:0 10px 24px #0009}
+.studio .album-menu button{display:block;width:100%;text-align:left;border:none;font-size:13px}
+.studio .album-menu button:hover{background:#404247}
+.album-zoom{background:black;border:none;padding:0;overflow:hidden;border-radius:8px}
+.album-zoom::backdrop{background:#000c}
+.album-zoom img{display:block;max-width:91vw;max-height:87vh;cursor:zoom-out}
+.studio .album-zoom button{position:absolute;right:10px;top:10px;font:24px Arial;background:#111c;border:none}
+@media(min-width:761px){.studio .desk{grid-template-columns:clamp(395px,31%,610px) 1fr}}
+@media(max-width:480px){.studio aside{padding-inline:9px}.studio .album-row{height:145px;gap:5px;grid-template-columns:25px 31% minmax(0,1fr)}}
+
+.studio .album-rail .grip{font:600 13px/1 Arial,sans-serif;font-variant-numeric:tabular-nums;color:#d2d5da;background:#292c30;border:1px solid #383b40}
+.studio .album-rail .grip:hover{background:#45494f;color:white}
