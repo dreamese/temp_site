@@ -1,12 +1,12 @@
 window.DREAMESE_DEFAULT_CONFIG = {
   "version": "0.8.0",
   "brand": {
-    "browserTitle": "Dreamese — Architecture & Interior Design",
+    "browserTitle": "DREAMESE — Architecture & Interior Design",
     "favicon": "assets/logo/temp-con-bang.svg",
     "metaDescription": "Dreamese — Kiến trúc & Nội thất",
     "themeColor": "#050505",
-    "name": "Dreamese",
-    "tagline": "Kiến trúc & Nội thất",
+    "name": "DREAMESE",
+    "tagline": "Architecture & Interior Design",
     "logo": "assets/logo/temp-con-bang.svg",
     "logoLink": "index.html",
     "email": "vtv.arc@gmail.com",
@@ -15,8 +15,8 @@ window.DREAMESE_DEFAULT_CONFIG = {
     "socialLabel": "Website Dreamese",
     "socialUrl": "https://dreamese.github.io/temp_site/index.html",
     "mobile": {
-      "name": "DREAMESE STUDIO",
-      "tagline": "Kiến trúc & Nội thất",
+      "name": "DREAMESE",
+      "tagline": "Architecture & Interior Design",
       "logo": "assets/logo/temp-con-bang.svg",
       "logoLink": "index.html",
       "email": "vtv.arc@gmail.com",
