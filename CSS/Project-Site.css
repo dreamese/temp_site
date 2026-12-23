@@ -466,3 +466,7 @@
 @media(max-width:480px){.logo-link .brand-wordmark{width:144px}.logo-link .brand-tagline{font-size:7px}}
 
 .logo-link .brand-wordmark{aspect-ratio:5/1;height:auto}.logo-link .brand-tagline{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@font-face{font-family:'DREAMESE Avo';src:url('../css/fonts/UTM_Avo.ttf') format('truetype');font-weight:400;font-display:swap}
+.logo-link .logo-stack{gap:3px;width:195px;max-width:100%}.logo-link .brand-wordmark{width:100%;height:auto;aspect-ratio:480/50}.logo-link .brand-tagline{position:static;clip-path:none;width:auto;height:auto;overflow:visible;display:block;font:400 10px/1.35 'DREAMESE Avo',Arial,sans-serif;letter-spacing:.7px;color:#fff;white-space:nowrap;-webkit-font-smoothing:auto}
+@media(max-width:480px){.logo-link .logo-stack{width:175px}.logo-link .brand-tagline{font-size:9px;letter-spacing:.6px}}
