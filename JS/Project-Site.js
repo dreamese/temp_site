@@ -97,7 +97,32 @@
        1. DREAMese BRAND SLOTS
        Keep the Dreamese mark and clear former partner slots.
     ===================================================== */
-    function renderPartner() {
+    function fitDreameseTagline(el) {
+    if (!el) return;
+    const fit = () => {
+      if (!el.isConnected || !el.clientWidth) return;
+      const length = Array.from(el.textContent.trim()).length;
+      if (length < 2) return;
+      el.style.letterSpacing = '0px';
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const natural = range.getBoundingClientRect().width;
+      const tracking = (el.clientWidth - natural) / (length - 1);
+      el.style.letterSpacing = Math.max(0, tracking).toFixed(3) + 'px';
+    };
+    if (!el._dreameseFit) {
+      el._dreameseFit = fit;
+      if (typeof ResizeObserver !== 'undefined') {
+        const observer = new ResizeObserver(fit);
+        observer.observe(el);
+      } else {
+        window.addEventListener('resize', fit);
+      }
+      if (document.fonts) document.fonts.ready.then(fit);
+    }
+    el._dreameseFit();
+  }
+  function renderPartner() {
         const templates = {
             header: `
                 <a href="index.html" class="logo-link">
@@ -126,6 +151,7 @@
         document.querySelectorAll("[data-brand-slot]").forEach((slot) => {
             const template = templates[slot.dataset.brandSlot];
             if (template !== undefined) slot.innerHTML = template;
+            fitDreameseTagline(slot.querySelector('.brand-tagline'));
         });
     }
 
