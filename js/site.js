@@ -267,6 +267,31 @@
     Object.entries(values).forEach(([key, value]) => root.style.setProperty(key, value));
   }
 
+  function fitDreameseTagline(el) {
+    if (!el) return;
+    const fit = () => {
+      if (!el.isConnected || !el.clientWidth) return;
+      const length = Array.from(el.textContent.trim()).length;
+      if (length < 2) return;
+      el.style.letterSpacing = '0px';
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const natural = range.getBoundingClientRect().width;
+      const tracking = (el.clientWidth - natural) / (length - 1);
+      el.style.letterSpacing = Math.max(0, tracking).toFixed(3) + 'px';
+    };
+    if (!el._dreameseFit) {
+      el._dreameseFit = fit;
+      if (typeof ResizeObserver !== 'undefined') {
+        const observer = new ResizeObserver(fit);
+        observer.observe(el);
+      } else {
+        window.addEventListener('resize', fit);
+      }
+      if (document.fonts) document.fonts.ready.then(fit);
+    }
+    el._dreameseFit();
+  }
   function renderBrand() {
     // Logo, tên thương hiệu, tagline và link logo là một nhận diện dùng chung
     // cho Desktop lẫn Mobile. Các nội dung section vẫn có thể tách riêng theo thiết bị.
@@ -292,6 +317,7 @@
     q('#brandLogo').src = headerLogo;
     q('#brandName').textContent = headerName;
     q('#brandTagline').textContent = headerTagline;
+    fitDreameseTagline(q('#brandTagline'));
     q('#brandLink').href = safeHref(headerLogoLink, '#projects');
 
     const mainNav = q('#mainNav');
