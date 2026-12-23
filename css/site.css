@@ -1218,7 +1218,7 @@ body.overlay-open { overflow: hidden; }
 .blog-preview-slot.is-preview-loading>.blog-preview-frame{opacity:0;pointer-events:none}
 
 /* Dreamese Studio — Con Bang identity */
-.brand-copy strong { display:block; width:132px; height:40px; background:url('../assets/logo/dreamese-wordmark.svg?v=3') center left / contain no-repeat; font-size:0; color:transparent; letter-spacing:0; }
+.brand-copy strong { display:block; width:132px; height:40px; background:url('../assets/logo/dreamese-wordmark.svg?v=4') center left / contain no-repeat; font-size:0; color:transparent; letter-spacing:0; }
 .brand-copy small { font-size:9px; }
 @media (max-width:820px) {
   .topbar { grid-template-rows: minmax(0,1fr) 36px; gap:4px; padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left)); }
@@ -1268,3 +1268,10 @@ body.overlay-open { overflow: hidden; }
 /* Approved cover artwork: preserve the traced letterforms and subtitle as one lockup. */
 .brand-copy strong{width:clamp(148px,17vw,212px);aspect-ratio:5/1;height:auto}.brand-copy small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.brand-mark{object-fit:contain}
 @media(max-width:820px){.brand-copy strong{width:178px}}@media(max-width:360px){.brand-copy strong{width:152px}}
+
+/* Brand v4: native, hintable text for the subtitle; preserve the vector wordmark. */
+.brand-copy{position:relative;display:grid;gap:4px;align-content:center;width:clamp(190px,18vw,232px);flex:0 1 auto;min-width:0}
+.brand-copy strong{width:100%;height:auto;aspect-ratio:480/50}
+.brand-copy small{position:static;clip-path:none;width:auto;height:auto;overflow:visible;display:block;font:400 11px/1.35 'UTM Avo',Arial,sans-serif;letter-spacing:1.05px;color:#fff;white-space:nowrap;text-align:left;-webkit-font-smoothing:auto}
+@media(max-width:820px){.brand-copy{width:195px;gap:3px}.brand-copy small{font-size:10px;letter-spacing:.7px}}
+@media(max-width:360px){.brand-copy{width:175px}.brand-copy small{font-size:9px;letter-spacing:.6px}}
