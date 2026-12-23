@@ -103,7 +103,7 @@
                 <a href="index.html" class="logo-link">
                     <img class="brand-mark" src="assets/logo/temp-con-bang.svg?v=3" alt="">
                     <div class="logo-stack">
-                        <img class="brand-wordmark" src="assets/logo/dreamese-wordmark.svg?v=3" alt="DREAMESE">
+                        <img class="brand-wordmark" src="assets/logo/dreamese-wordmark.svg?v=4" alt="DREAMESE">
                         <span class="brand-tagline">Architecture &amp; Interior Design</span>
                     </div>
                 </a>
