@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 72" role="img" aria-label="Dreamese Studio">
-  <g fill="none" stroke="#292823" stroke-width="6" stroke-linecap="square" stroke-linejoin="bevel">
-    <path d="M8 13h11q10 0 10 10v9q0 10-10 10H8z"/>
-    <path d="M36 42V13h12q9 0 9 8t-9 8H36m11 0 11 13"/>
-    <path d="M85 13H64v29h22M65 27h16"/>
-    <path d="m92 42 8-29h7l9 29m-21-11h17"/>
-    <path d="M120 42V13l10 14 10-14v29"/>
-    <path d="M169 13h-21v29h22m-21-15h16"/>
-    <path d="M196 13h-10q-9 0-9 7t9 7h4q9 0 9 7t-9 8h-13"/>
-    <path d="M225 13h-21v29h22m-21-15h16"/>
-  </g>
-  <path fill="#EBA632" d="M2 8h26l-11 7H2z"/>
-  <text x="120" y="66" fill="#292823" font-family="Arial,sans-serif" font-size="15" letter-spacing="9" text-anchor="middle">STUDIO</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 56" role="img" aria-label="DREAMESE"><g fill="none" stroke="#f5f5f5" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter"><path d="M4 6H22C53 6 53 50 22 50H4Z M64 50V6H88C108 6 108 29 88 29H64M84 29L108 50 M124 50V6H167M124 28H161M124 50H167 M244 50V6L267 33L290 6V50 M308 50V6H351M308 28H345M308 50H351 M411 6H385C366 6 366 28 385 28H395C417 28 417 50 395 50H369 M432 50V6H476M432 28H470M432 50H476"/></g><path d="M184 50L206 8L228 50" fill="none" stroke="#F28A19" stroke-width="7" stroke-linejoin="miter"/></svg>
