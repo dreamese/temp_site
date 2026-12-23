@@ -103,8 +103,8 @@
                 <a href="index.html" class="logo-link">
                     <img class="brand-mark" src="assets/logo/temp-con-bang.svg" alt="">
                     <div class="logo-stack">
-                        <img class="brand-wordmark" src="assets/logo/dreamese-wordmark.svg" alt="Dreamese Studio">
-                        <span class="brand-tagline">ARCHITECTURE &amp; INTERIOR</span>
+                        <img class="brand-wordmark" src="assets/logo/dreamese-wordmark.svg?v=2" alt="DREAMESE">
+                        <span class="brand-tagline">Architecture &amp; Interior Design</span>
                     </div>
                 </a>
             `,
@@ -112,7 +112,7 @@
             footer: `
                 <div class="project-footer-default">
                     <div class="project-footer-default__copyright">
-                        © DREAMESE STUDIO – Architecture &amp; Interior Design
+                        © DREAMESE – Architecture &amp; Interior Design
                     </div>
                     <div class="project-footer-default__contact">
                         <a href="mailto:vtv.arc@gmail.com">vtv.arc@gmail.com</a>
