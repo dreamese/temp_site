@@ -235,7 +235,7 @@ window.DREAMESE_DEFAULT_CONFIG = {
         "description": "Nốt nhạc tĩnh của thanh âm",
         "href": "NamThien1.html"
       },
-      "ogImage": "PROJECTS/Thu_Dieu/ExC_01.2.jpg"
+      "ogImage": "PROJECTS/Thu_Dieu/Ya_01.jpg"
     },
     {
       "chapter": "05",

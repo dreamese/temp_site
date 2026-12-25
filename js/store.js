@@ -117,6 +117,17 @@
   function normalizeV06(config, defaults) {
     const normalized = mergeDeep(clone(defaults), config || {});
     normalized.version = '0.8.0';
+    // Migrate the retired studio email in older saved previews and contact drafts.
+    const legacyEmail=/vtv\.arc@gmail\.com/gi;
+    function updateContactEmail(value){
+      if(typeof value==='string')return value.replace(legacyEmail,'dreamese.studio@gmail.com');
+      if(Array.isArray(value))return value.map(updateContactEmail);
+      if(value&&typeof value==='object')for(const key of Object.keys(value))value[key]=updateContactEmail(value[key]);
+      return value;
+    }
+    updateContactEmail(normalized.brand);
+    updateContactEmail(normalized.contact);
+
 
     const previousBrandDefaults = {
       name: 'DREAMESE STUDIO',
