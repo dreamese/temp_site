@@ -1539,7 +1539,7 @@
     const width=control(design,hero?'Chiều rộng ảnh album mong muốn (px)':'Chiều rộng ảnh (%)',hero?one('#galleryTrack').dataset.imageWidth:parseFloat(imgs()[0]?.style.width),v=>{
       if(hero){
         one('#galleryTrack').dataset.imageWidth=v?Math.max(60,Math.min(1600,+v)):'';
-        one('script[src*="Project-Site.js"]').src='JS/Project-Site.js?v=captions-1';
+        one('script[src*="Project-Site.js"]').src='JS/Project-Site.js?v=footer-20261225';
         return;
       }
       for(const img of imgs())img.style.setProperty('width',v?Math.min(hero?1600:100,Math.max(1,+v))+(hero?'px':'%'):'','important');
@@ -1636,7 +1636,7 @@
       };
     }
     if(track){
-      one('script[src*="Project-Site.js"]')?.setAttribute('src','JS/Project-Site.js?v=captions-1');
+      one('script[src*="Project-Site.js"]')?.setAttribute('src','JS/Project-Site.js?v=footer-20261225');
       one('link[href*="Project-Site.css"]')?.setAttribute('href','CSS/Project-Site.css?v=captions-1');
       const toolbar=el('div',gallery);
       list.before(toolbar);
@@ -1772,6 +1772,12 @@
   }
 
   function dreameseSocialMarkup(html, meta, publicRoot) {
+    // Keep all current and future project footers identical to T&T Villa.
+    if (/JS\/Project-Site\.js/i.test(html)) {
+      const footer = "<footer>\n        <div class=\"footer-left\">\n            <div class=\"footer-logo\">© DREAMESE STUDIO – Architecture &amp; Interior Design</div>\n            <a href=\"mailto:dreamese.studio@gmail.com\" class=\"footer-contact\">dreamese.studio@gmail.com - 09 4363 4758</a>\n        </div>\n    </footer>";
+      html = html.replace(/<footer\b[^>]*>[\s\S]*?<\/footer\s*>/i, () => footer);
+      html = html.replace(/JS\/Project-Site\.js(?:\?[^"'\s<>]*)?/gi, 'JS/Project-Site.js?v=footer-20261225');
+    }
     const absolute = value => {
       const raw=String(value||'').trim();
       if(!raw)return '';

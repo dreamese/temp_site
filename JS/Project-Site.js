@@ -134,18 +134,7 @@
                 </a>
             `,
             hero: "",
-            footer: `
-                <div class="project-footer-default">
-                    <div class="project-footer-default__copyright">
-                        © DREAMESE – Architecture &amp; Interior Design
-                    </div>
-                    <div class="project-footer-default__contact">
-                        <a href="mailto:dreamese.studio@gmail.com">dreamese.studio@gmail.com</a>
-                        <span> - </span>
-                        <a href="tel:+84943634758">09 4363 4758</a>
-                    </div>
-                </div>
-            `
+            footer: ""
         };
 
         document.querySelectorAll("[data-brand-slot]").forEach((slot) => {
@@ -867,7 +856,19 @@
         });
     }
 
+    // One shared project footer, including legacy Manager previews.
+    function normalizeProjectFooter() {
+        const footer = document.querySelector("footer");
+        if (!footer) return;
+        const socialRow = footer.querySelector("[data-dreamese-social='links']");
+        const template = document.createElement("template");
+        template.innerHTML = "<footer>\n        <div class=\"footer-left\">\n            <div class=\"footer-logo\">© DREAMESE STUDIO – Architecture &amp; Interior Design</div>\n            <a href=\"mailto:dreamese.studio@gmail.com\" class=\"footer-contact\">dreamese.studio@gmail.com - 09 4363 4758</a>\n        </div>\n    </footer>";
+        footer.replaceChildren(...template.content.firstElementChild.childNodes);
+        if (socialRow) footer.querySelector(".footer-left").append(socialRow);
+    }
+
     function init() {
+        normalizeProjectFooter();
         renderPartner();
         initSlider();
         initLightbox();
