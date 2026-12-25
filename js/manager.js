@@ -282,6 +282,11 @@
         ${deviceField('Địa điểm ngắn', 'brand', 'location')}
         ${deviceField('Tên Social', 'brand', 'socialLabel')}
         ${deviceField('Link Social', 'brand', 'socialUrl', { full: true })}
+        ${field('Link Fanpage Facebook', 'brand.facebookUrl', {full:true})}
+        ${field('Link Messenger', 'brand.messengerUrl', {full:true})}
+        ${field('Nút Messenger nổi', 'brand.messengerEnabled', {type:'select',options:[{value:'on',label:'Hiện'},{value:'off',label:'Ẩn'}]})}
+        ${field('Nút chia sẻ dự án', 'brand.facebookShareEnabled', {type:'select',options:[{value:'on',label:'Hiện'},{value:'off',label:'Ẩn'}]})}
+        ${imageField('Ảnh xem trước Facebook – Trang chủ (JPG/PNG)', 'brand.ogImage')}
       </div>
       ${repeaterToolbar('navigation', 'Thêm menu', 'navigation')}
       <div class="repeater-list project-reorder-list">${navItems}</div>
@@ -328,6 +333,7 @@
         ${deviceField('Câu mô tả ngắn', `projects.${index}`, 'subtitle', { full: true })}
         ${deviceField('Link chuyển trang', `projects.${index}`, 'href', { full: true })}
         ${deviceImageField('Hình dự án', `projects.${index}`)}
+        ${imageField('Ảnh xem trước Facebook (JPG/PNG)', `projects.${index}.ogImage`)}
         <div class="field full"><button type="button" class="primary-button" data-sub="projects.${index}">${pages[item.href]?'Sửa bản nháp':!item.href||item.href==='#'?'Tạo trang con':'Sửa trang con'}</button></div>
       </div>`,
       index,
@@ -1227,7 +1233,7 @@
         'manager.html',
         'css/site.css',
         'css/manager.css','css/studio-fonts.css',
-        'js/site.js',
+        'js/site.js','js/social-links.js',
         'js/store.js',
         'js/manager.js','js/blog-previews.js','CSS/Project-Site.css','JS/Project-Site.js','css/service-journey.css','js/service-journey.js'
       ];
@@ -1764,6 +1770,35 @@
     };
     modal.showModal();update();
   }
+
+  function dreameseSocialMarkup(html, meta, publicRoot) {
+    const absolute = value => {
+      const raw=String(value||'').trim();
+      if(!raw)return '';
+      const url=new URL(raw,publicRoot);
+      if(!['http:','https:'].includes(url.protocol))throw Error('Đường dẫn chia sẻ không hợp lệ.');
+      return url.href;
+    };
+    const props={'og:type':'website','og:site_name':'DREAMESE','og:locale':'vi_VN','og:title':meta.title,'og:description':meta.description,'og:url':absolute(meta.path),'og:image':absolute(meta.image),'og:image:alt':meta.title};
+    if(!/<\/head\s*>/i.test(html))throw Error('Trang thiếu thẻ head: '+meta.path);
+    const clean=html.replace(/<!-- DREAMESE SOCIAL BEGIN -->[\s\S]*?<!-- DREAMESE SOCIAL END -->\s*/g,'').replace(/<head\b[^>]*>[\s\S]*?<\/head\s*>/i,head=>head.replace(/<meta\b[^>]*\b(?:property|name)\s*=\s*["']og:[^"']+["'][^>]*>\s*/gi,'').replace(/<script\b[^>]*\bsrc\s*=\s*["']js\/social-links\.js(?:\?[^"']*)?["'][^>]*>\s*<\/script>\s*/gi,''));
+    const tags=Object.entries(props).filter(([,v])=>v).map(([k,v])=>'  <meta property="'+k+'" content="'+escapeHtml(v)+'">').join('\n');
+    return clean.replace(/<\/head\s*>/i,'<!-- DREAMESE SOCIAL BEGIN -->\n'+tags+'\n  <script src="js/social-links.js?v=1" defer></script>\n  <!-- DREAMESE SOCIAL END -->\n</head>');
+  }
+  async function publishSocialImage(path,publicRoot,uploads){
+    if(!path)throw Error('Chưa chọn ảnh xem trước Facebook.');
+    const raw=String(path);
+    if(/\.(?:jpe?g|png|gif)(?:[?#].*)?$/i.test(raw))return raw;
+    const data=uploads.get(raw);
+    const url=data?'data:image/'+(/\.webp$/i.test(raw)?'webp':/\.avif$/i.test(raw)?'avif':'png')+';base64,'+data:new URL(raw,publicRoot).href;
+    const img=new Image();img.crossOrigin='anonymous';
+    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Không đọc được ảnh chia sẻ '+raw+'. Hãy chọn JPG/PNG.'));img.src=url;});
+    const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const jpeg=canvas.toDataURL('image/jpeg',0.9);const dest=GITHUB_UPLOAD_DIRECTORY+'/social-'+await shortHash(jpeg)+'.jpg';uploads.set(dest,dataUrlToBase64(jpeg));return dest;
+  }
+
   async function publishConfigToGitHub(connection){
     const {token,owner,repo,branch}=connection;
     const base='https://api.github.com/repos/'+encodeURIComponent(owner)+'/'+encodeURIComponent(repo)+'/git/';
@@ -1800,6 +1835,25 @@
         html=html.replaceAll(data,dest);
       }
       files[path]=html;
+    }
+    const published=prepared.publishedConfig;
+    const publicRoot='https://'+owner+'.github.io/'+(repo.toLowerCase()===owner.toLowerCase()+'.github.io'?'':repo+'/');
+    async function pageHtml(path){
+      if(Object.prototype.hasOwnProperty.call(files,path))return files[path];
+      if(!entries.has(path))throw Error('Không tìm thấy trang '+path);
+      const blob=await api('blobs/'+entries.get(path));
+      return new TextDecoder().decode(base64ToBytes(blob.content));
+    }
+    async function syncShare(path,title,description,image){
+      const original=await pageHtml(path);
+      const socialImage=await publishSocialImage(image,publicRoot,uploads);
+      const html=dreameseSocialMarkup(original,{path,title,description,image:socialImage},publicRoot);
+      if(html!==original||Object.prototype.hasOwnProperty.call(files,path))files[path]=html;
+    }
+    await syncShare('index.html',published.brand.browserTitle||published.brand.name,published.brand.metaDescription,published.brand.ogImage||published.projects[0]?.ogImage||published.projects[0]?.image);
+    for(const item of published.projects){
+      if(!safePage(item.href))continue;
+      await syncShare(item.href,item.title+' — DREAMESE',item.subtitle||item.description||'Architecture & Interior Design',item.ogImage||item.image);
     }
     const next=JSON.stringify(prepared.publishedConfig,null,2);
     files[GITHUB_CONFIG_PATH]=next;

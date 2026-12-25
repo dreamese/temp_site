@@ -9,7 +9,7 @@ window.DREAMESE_DEFAULT_CONFIG = {
     "tagline": "Architecture & Interior Design",
     "logo": "assets/logo/temp-con-bang.svg",
     "logoLink": "index.html",
-    "email": "vtv.arc@gmail.com",
+    "email": "dreamese.studio@gmail.com",
     "phone": "09 4363 4758",
     "location": "TP. Hồ Chí Minh, Việt Nam",
     "socialLabel": "Facebook Dreamese .ARCH",
@@ -19,7 +19,7 @@ window.DREAMESE_DEFAULT_CONFIG = {
       "tagline": "Architecture & Interior Design",
       "logo": "assets/logo/temp-con-bang.svg",
       "logoLink": "index.html",
-      "email": "vtv.arc@gmail.com",
+      "email": "dreamese.studio@gmail.com",
       "phone": "09 4363 4758",
       "location": "TP. Hồ Chí Minh, Việt Nam",
       "socialLabel": "Facebook Dreamese .ARCH",
@@ -1524,19 +1524,19 @@ window.DREAMESE_DEFAULT_CONFIG = {
         "title": "Thông tin liên hệ",
         "lines": [
           "Hotline: 09 4363 4758 — KTS. Vương",
-          "Email: vtv.arc@gmail.com"
+          "Email: dreamese.studio@gmail.com"
         ],
         "image": "",
-        "link": "mailto:vtv.arc@gmail.com",
+        "link": "mailto:dreamese.studio@gmail.com",
         "linkLabel": "Gửi email →",
         "mobile": {
           "title": "Thông tin liên hệ",
           "lines": [
             "Hotline: 09 4363 4758 — KTS. Vương",
-            "Email: vtv.arc@gmail.com"
+            "Email: dreamese.studio@gmail.com"
           ],
           "image": "",
-          "link": "mailto:vtv.arc@gmail.com",
+          "link": "mailto:dreamese.studio@gmail.com",
           "linkLabel": "Gửi email →"
         }
       },
@@ -1566,7 +1566,7 @@ window.DREAMESE_DEFAULT_CONFIG = {
           "Liên hệ Dreamese Studio để được hướng dẫn đến văn phòng."
         ],
         "image": "",
-        "link": "mailto:vtv.arc@gmail.com",
+        "link": "mailto:dreamese.studio@gmail.com",
         "linkLabel": "Hỏi đường đến studio →",
         "mobile": {
           "title": "Maps",
@@ -1574,7 +1574,7 @@ window.DREAMESE_DEFAULT_CONFIG = {
             "Liên hệ Dreamese Studio để được hướng dẫn đến văn phòng."
           ],
           "image": "",
-          "link": "mailto:vtv.arc@gmail.com",
+          "link": "mailto:dreamese.studio@gmail.com",
           "linkLabel": "Hỏi đường đến studio →"
         }
       },

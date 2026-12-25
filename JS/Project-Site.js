@@ -140,7 +140,7 @@
                         © DREAMESE – Architecture &amp; Interior Design
                     </div>
                     <div class="project-footer-default__contact">
-                        <a href="mailto:vtv.arc@gmail.com">vtv.arc@gmail.com</a>
+                        <a href="mailto:dreamese.studio@gmail.com">dreamese.studio@gmail.com</a>
                         <span> - </span>
                         <a href="tel:+84943634758">09 4363 4758</a>
                     </div>
