@@ -1252,6 +1252,7 @@
     if (isVisible('media')) renderMedia();
     if (isVisible('news')) renderNews();
     if (isVisible('contact')) renderContact();
+    window.DreameseSocial?.apply(config);
     if (changed && !initial) {
       sectionWheelLockedUntil = 0;
       jumpTo(previous || 'projects', 'instant');
