@@ -488,3 +488,6 @@
 .dreamese-lead-form .lead-direct a {color:#b48a5a;text-decoration:underline}
 .dreamese-lead-form button:disabled {opacity:.5;cursor:wait}
 @media(max-width:620px){.dreamese-lead-form .lead-grid{grid-template-columns:1fr}}
+
+/* Temporarily remove enquiry section, including legacy cached project previews. */
+.project-contact { display: none !important; }

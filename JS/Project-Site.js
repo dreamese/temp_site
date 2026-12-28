@@ -946,7 +946,9 @@
 
     function init() {
         normalizeProjectFooter();
-        initDreameseLeads();
+        // Project enquiry forms are intentionally disabled; retain CRM implementation for future activation.
+        document.querySelectorAll('.project-contact').forEach(section => section.remove());
+        document.querySelectorAll('nav a[href="#contact"]').forEach(link => link.setAttribute('href','index.html#contact'));
         renderPartner();
         initSlider();
         initLightbox();

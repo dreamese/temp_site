@@ -553,7 +553,7 @@
 
 
   function renderCRM() {
-    return `<div class="editor-panel">${panelHeading('CRM / Leads','Tiếp nhận yêu cầu tư vấn từ toàn bộ dự án')}
+    return `<div class="editor-panel">${panelHeading('CRM / Leads','Biểu mẫu trên trang dự án đang tạm tắt')}
       <div class="backup-card"><h3>Trạng thái hệ thống</h3><p id="crmConnectionStatus">Đang kiểm tra kết nối…</p><p>Email nhận thông báo: <strong>Tài khoản Google đã chạy setupCRM</strong></p></div>
       <div class="backup-card"><h3>Danh sách khách hàng</h3><p>Dữ liệu lưu riêng trong Google Sheets; quyền truy cập do Google kiểm soát.</p><div class="backup-actions"><a id="crmSheetLink" href="https://sheets.google.com/" target="_blank" rel="noopener" hidden>Mở Dreamese – CRM</a></div></div>
       <div class="backup-card"><h3>Kích hoạt một lần</h3><p>Đăng nhập tài khoản Google quản trị CRM, chạy setupCRM trong Apps Script, triển khai Web app và cung cấp URL /exec để kết nối.</p><div class="backup-actions"><a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Mở Google Apps Script</a><a href="https://github.com/dreamese/temp_site/blob/main/scripts/CRM_SETUP.md" target="_blank" rel="noopener">Hướng dẫn cài đặt</a></div></div>
@@ -564,7 +564,7 @@
       const status=document.getElementById('crmConnectionStatus'), link=document.getElementById('crmSheetLink');
       if(!status||!link)return;
       const ready=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(c.endpoint||'');
-      status.textContent=ready?'Đã cấu hình URL tiếp nhận. Cần kiểm thử gửi thực tế.':'Chưa kích hoạt Apps Script — khách hiện gửi qua email.';
+      status.textContent=ready?'Biểu mẫu dự án đang tạm tắt; URL tiếp nhận vẫn được lưu.':'Biểu mẫu dự án đang tạm tắt — CRM chưa kích hoạt.';
       if(/^https:\/\/docs\.google\.com\/spreadsheets\/d\/[A-Za-z0-9_-]+(?:\/edit)?\/?$/.test(c.crmUrl||'')){link.href=c.crmUrl;link.hidden=false;}
     }).catch(()=>{const el=document.getElementById('crmConnectionStatus');if(el)el.textContent='Không đọc được cấu hình CRM.';});
   }
@@ -1386,7 +1386,8 @@
         one('.project-meta span').textContent=item.category||'Loại hình';
         one('.story-bg').removeAttribute('style');
         one('#galleryTrack').innerHTML='<div class="gallery-page"></div>';
-        one('.project-contact').innerHTML='<h2>Trao đổi về công trình</h2><a href="index.html#contact" style="color:inherit">Liên hệ Dreamese</a>';
+        one('.project-contact')?.remove();
+        doc.querySelectorAll('nav a[href="#contact"]').forEach(link=>link.setAttribute('href','index.html#contact'));
       }
       editSub(doc,path,original,creating,item,fresh);
     } catch(err){alert(err.message)} finally{btn.disabled=false}
@@ -1559,7 +1560,7 @@
     const width=control(design,hero?'Chiều rộng ảnh album mong muốn (px)':'Chiều rộng ảnh (%)',hero?one('#galleryTrack').dataset.imageWidth:parseFloat(imgs()[0]?.style.width),v=>{
       if(hero){
         one('#galleryTrack').dataset.imageWidth=v?Math.max(60,Math.min(1600,+v)):'';
-        one('script[src*="Project-Site.js"]').src='JS/Project-Site.js?v=leads-20261228';
+        one('script[src*="Project-Site.js"]').src='JS/Project-Site.js?v=no-form-20261228';
         return;
       }
       for(const img of imgs())img.style.setProperty('width',v?Math.min(hero?1600:100,Math.max(1,+v))+(hero?'px':'%'):'','important');
@@ -1656,8 +1657,8 @@
       };
     }
     if(track){
-      one('script[src*="Project-Site.js"]')?.setAttribute('src','JS/Project-Site.js?v=leads-20261228');
-      one('link[href*="Project-Site.css"]')?.setAttribute('href','CSS/Project-Site.css?v=captions-1');
+      one('script[src*="Project-Site.js"]')?.setAttribute('src','JS/Project-Site.js?v=no-form-20261228');
+      one('link[href*="Project-Site.css"]')?.setAttribute('href','CSS/Project-Site.css?v=no-form-20261228');
       const toolbar=el('div',gallery);
       list.before(toolbar);
       const add=el('button',toolbar,'＋ Thêm ảnh');
@@ -1796,7 +1797,7 @@
     if (/JS\/Project-Site\.js/i.test(html)) {
       const footer = "<footer>\n        <div class=\"footer-left\">\n            <div class=\"footer-logo\">© DREAMESE STUDIO – Architecture &amp; Interior Design</div>\n            <a href=\"mailto:dreamese.studio@gmail.com\" class=\"footer-contact\">dreamese.studio@gmail.com - 09 4363 4758</a>\n        </div>\n    </footer>";
       html = html.replace(/<footer\b[^>]*>[\s\S]*?<\/footer\s*>/i, () => footer);
-      html = html.replace(/JS\/Project-Site\.js(?:\?[^"'\s<>]*)?/gi, 'JS/Project-Site.js?v=leads-20261228');
+      html = html.replace(/JS\/Project-Site\.js(?:\?[^"'\s<>]*)?/gi, 'JS/Project-Site.js?v=no-form-20261228');
     }
     const absolute = value => {
       const raw=String(value||'').trim();
