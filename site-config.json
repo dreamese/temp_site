@@ -416,6 +416,24 @@
         "href": "Ada.html"
       },
       "ogImage": "PROJECTS/Ada_Office/Ada_0F_01.png"
+    },
+    {
+      "chapter": "15",
+      "title": "SEA VIEW Villa",
+      "subtitle": "Tái định nghĩa không gian sống",
+      "category": "Biệt thự cải tạo",
+      "image": "PROJECTS/SEA_VIEW_Villa/cover.webp",
+      "description": "Thiết kế cải tạo nội thất biệt thự, hướng đến không gian sống hài hòa, ấm áp và tinh tế.",
+      "href": "SEA_VIEW_Villa.html",
+      "mobile": {
+        "title": "SEA VIEW Villa",
+        "subtitle": "Tái định nghĩa không gian sống",
+        "category": "Biệt thự cải tạo",
+        "image": "PROJECTS/SEA_VIEW_Villa/cover.webp",
+        "description": "Thiết kế cải tạo nội thất biệt thự, hướng đến không gian sống hài hòa, ấm áp và tinh tế.",
+        "href": "SEA_VIEW_Villa.html"
+      },
+      "ogImage": "PROJECTS/SEA_VIEW_Villa/cover.webp"
     }
   ],
   "service": {
@@ -1603,7 +1621,7 @@
       "title": "Dreamese Studio — Đồng hành kiến tạo không gian sống."
     }
   },
-  "contentRevision": "chapter-local-20261116",
+  "contentRevision": "sea-view-villa-20261228",
   "sectionVisibility": {
     "news": false
   }
