@@ -1,12 +1,17 @@
 
-/** Dreamese CRM — Apps Script standalone web app. Run setupCRM once as Dreamese. */
+/** Dreamese CRM — Apps Script standalone web app. Run setupCRM once as the intended Google account owner. */
 const EMAIL = 'dreamese.studio@gmail.com';
 const SITE = 'https://dreamese.github.io/temp_site/';
 const HEADERS = ['Thời gian','Mã yêu cầu','Họ tên','Điện thoại / Zalo','Email','Dự án quan tâm','Dịch vụ','Ngân sách','Nội dung','Trang nguồn','Đồng ý liên hệ','Trạng thái','Thông báo email','Ghi chú'];
 const SERVICES = ['Thiết kế kiến trúc','Thiết kế nội thất','Thiết kế cải tạo','Thiết kế kiến trúc & nội thất','Tư vấn khác'];
 function setupCRM() {
-  if (Session.getEffectiveUser().getEmail().toLowerCase() !== EMAIL || Session.getActiveUser().getEmail().toLowerCase() !== EMAIL) throw Error('Hãy chạy bằng tài khoản ' + EMAIL);
+  const owner = Session.getEffectiveUser().getEmail().trim().toLowerCase();
+  const active = Session.getActiveUser().getEmail().trim().toLowerCase();
+  if (!owner || owner !== active) throw Error('Hãy chạy setupCRM trực tiếp bằng tài khoản Google sở hữu CRM.');
   const props = PropertiesService.getScriptProperties();
+  const savedOwner = props.getProperty('CRM_OWNER_EMAIL');
+  if (savedOwner && savedOwner !== owner) throw Error('CRM đã được khởi tạo bởi tài khoản khác.');
+  props.setProperty('CRM_OWNER_EMAIL', owner);
   let id = props.getProperty('CRM_ID');
   let book;
   if (id) book = SpreadsheetApp.openById(id);
@@ -24,6 +29,7 @@ function setupCRM() {
   // Trigger the MailApp permission prompt without sending any mail.
   MailApp.getRemainingDailyQuota();
   console.log('CRM URL: ' + book.getUrl());
+  console.log('Email nhận thông báo: ' + owner);
   return book.getUrl();
 }
 function doGet() { return reply_(false,'Vui lòng gửi yêu cầu từ trang dự án Dreamese.'); }
@@ -61,7 +67,7 @@ function doPost(e) {
   finally { if(lock.hasLock())lock.releaseLock(); }
   let mailState='Đã gửi';
   try {
-    MailApp.sendEmail({to:EMAIL,subject:'[DREAMESE] Yêu cầu tư vấn mới – '+project.replace(/[\r\n]/g,' '),body:['Mã yêu cầu: '+leadId,'Họ tên: '+name,'Điện thoại/Zalo: '+phone,'Email: '+email,'Dự án: '+project,'Dịch vụ: '+service,'Ngân sách: '+budget,'Nội dung: '+message,'Trang nguồn: '+source,'Đã đồng ý liên hệ: Có'].join('\n')});
+    MailApp.sendEmail({to:PropertiesService.getScriptProperties().getProperty('CRM_OWNER_EMAIL') || EMAIL,subject:'[DREAMESE] Yêu cầu tư vấn mới – '+project.replace(/[\r\n]/g,' '),body:['Mã yêu cầu: '+leadId,'Họ tên: '+name,'Điện thoại/Zalo: '+phone,'Email: '+email,'Dự án: '+project,'Dịch vụ: '+service,'Ngân sách: '+budget,'Nội dung: '+message,'Trang nguồn: '+source,'Đã đồng ý liên hệ: Có'].join('\n')});
   } catch(err) {mailState='Chưa gửi – kiểm tra hạn mức / quyền MailApp';}
   try {const match=sheet.getRange(2,2,sheet.getLastRow()-1,1).createTextFinder(leadId).matchEntireCell(true).findNext();if(match)sheet.getRange(match.getRow(),13).setValue(mailState);}catch(err){}
   return reply_(true,'Cảm ơn bạn đã liên hệ Dreamese. Thông tin đã được lưu để studio tư vấn.');

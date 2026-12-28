@@ -554,9 +554,9 @@
 
   function renderCRM() {
     return `<div class="editor-panel">${panelHeading('CRM / Leads','Tiếp nhận yêu cầu tư vấn từ toàn bộ dự án')}
-      <div class="backup-card"><h3>Trạng thái hệ thống</h3><p id="crmConnectionStatus">Đang kiểm tra kết nối…</p><p>Email nhận thông báo: <strong>dreamese.studio@gmail.com</strong></p></div>
+      <div class="backup-card"><h3>Trạng thái hệ thống</h3><p id="crmConnectionStatus">Đang kiểm tra kết nối…</p><p>Email nhận thông báo: <strong>Tài khoản Google đã chạy setupCRM</strong></p></div>
       <div class="backup-card"><h3>Danh sách khách hàng</h3><p>Dữ liệu lưu riêng trong Google Sheets; quyền truy cập do Google kiểm soát.</p><div class="backup-actions"><a id="crmSheetLink" href="https://sheets.google.com/" target="_blank" rel="noopener" hidden>Mở Dreamese – CRM</a></div></div>
-      <div class="backup-card"><h3>Kích hoạt một lần</h3><p>Đăng nhập Gmail Dreamese, chạy setupCRM trong Apps Script, triển khai Web app và cung cấp URL /exec để kết nối.</p><div class="backup-actions"><a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Mở Google Apps Script</a><a href="https://github.com/dreamese/temp_site/blob/main/scripts/CRM_SETUP.md" target="_blank" rel="noopener">Hướng dẫn cài đặt</a></div></div>
+      <div class="backup-card"><h3>Kích hoạt một lần</h3><p>Đăng nhập tài khoản Google quản trị CRM, chạy setupCRM trong Apps Script, triển khai Web app và cung cấp URL /exec để kết nối.</p><div class="backup-actions"><a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Mở Google Apps Script</a><a href="https://github.com/dreamese/temp_site/blob/main/scripts/CRM_SETUP.md" target="_blank" rel="noopener">Hướng dẫn cài đặt</a></div></div>
     </div>`;
   }
   function loadCRMPanel() {
