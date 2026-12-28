@@ -473,3 +473,18 @@
 
 /* Brand v5 — matching wordmark and subtitle widths. */
 .logo-link .brand-tagline{width:100%;min-width:0;letter-spacing:1.6px;font-kerning:none;white-space:nowrap}
+
+/* Dreamese enquiry form */
+.project-contact .dreamese-lead-form {max-width:640px;margin:0 auto;text-align:left;display:grid;gap:15px}
+.dreamese-lead-form .lead-grid {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dreamese-lead-form label {display:grid;gap:7px;font-size:14px}
+.project-contact .dreamese-lead-form input,.project-contact .dreamese-lead-form textarea,.project-contact .dreamese-lead-form select {width:100%;box-sizing:border-box;margin:0;padding:12px 14px;background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(180,138,90,.45);font:inherit;border-radius:4px}
+.dreamese-lead-form select option {background:#222;color:#fff}
+.dreamese-lead-form input[readonly]{opacity:.7}
+.project-contact .dreamese-lead-form .lead-consent {display:flex;align-items:flex-start;gap:10px;line-height:1.6}
+.project-contact .dreamese-lead-form .lead-consent input {width:18px;height:18px;flex:none;margin:3px 0 0;accent-color:#b48a5a}
+.dreamese-lead-form .lead-honeypot {position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.dreamese-lead-form .lead-status,.dreamese-lead-form .lead-direct,.dreamese-lead-form .lead-intro {font-size:13px;line-height:1.6;margin:0;text-align:center}
+.dreamese-lead-form .lead-direct a {color:#b48a5a;text-decoration:underline}
+.dreamese-lead-form button:disabled {opacity:.5;cursor:wait}
+@media(max-width:620px){.dreamese-lead-form .lead-grid{grid-template-columns:1fr}}

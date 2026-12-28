@@ -867,8 +867,78 @@
         if (socialRow) footer.querySelector(".footer-left").append(socialRow);
     }
 
+
+    // Shared enquiry form for every current and future project.
+    function initDreameseLeads() {
+        const section = document.querySelector('.project-contact');
+        if (!section || section.querySelector('[data-dreamese-leads]')) return;
+        const heading = section.querySelector('h2') || document.createElement('h2');
+        if (!heading.textContent.trim()) heading.textContent = 'Trao đổi về công trình';
+        const project = (document.querySelector('.story-content h1')?.textContent || document.title.split('–')[0] || 'Dreamese').trim().slice(0,150);
+        const form = document.createElement('form');
+        form.className = 'dreamese-lead-form';
+        form.dataset.dreameseLeads = '1';
+        form.method = 'post';
+        form.acceptCharset = 'UTF-8';
+        form.innerHTML = `
+            <p class="lead-intro">Cùng Dreamese kiến tạo không gian của bạn.</p>
+            <label>Dự án đang quan tâm<input name="project" readonly></label>
+            <div class="lead-grid">
+                <label>Họ và tên *<input name="customer" autocomplete="name" required maxlength="100" placeholder="Tên của bạn"></label>
+                <label>Số điện thoại / Zalo *<input name="phone" type="tel" autocomplete="tel" required maxlength="25" pattern="[+0-9().\\s-]{8,25}" placeholder="Số điện thoại"></label>
+            </div>
+            <label>Email<input name="email" type="email" autocomplete="email" maxlength="150" placeholder="Địa chỉ email (không bắt buộc)"></label>
+            <label>Dịch vụ quan tâm<select name="service" required><option value="">Chọn dịch vụ</option><option>Thiết kế kiến trúc</option><option>Thiết kế nội thất</option><option>Thiết kế cải tạo</option><option>Thiết kế kiến trúc &amp; nội thất</option><option>Tư vấn khác</option></select></label>
+            <label>Ngân sách dự kiến<input name="budget" maxlength="100" placeholder="Không bắt buộc"></label>
+            <label>Nội dung yêu cầu<textarea name="message" rows="5" maxlength="3000" placeholder="Mong muốn của bạn về không gian sống..."></textarea></label>
+            <input name="source" type="hidden">
+            <div class="lead-honeypot" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+            <label class="lead-consent"><input name="consent" type="checkbox" value="yes" required><span>Tôi đồng ý để Dreamese lưu và sử dụng thông tin này nhằm liên hệ tư vấn. Thông tin không được hiển thị công khai.</span></label>
+            <button type="submit" disabled>ĐANG KẾT NỐI…</button>
+            <p class="lead-status" role="status" aria-live="polite"></p>
+            <p class="lead-direct">Hoặc liên hệ trực tiếp: <a href="mailto:dreamese.studio@gmail.com">Email</a> · <a href="https://zalo.me/0943634758" target="_blank" rel="noopener">Zalo</a></p>`;
+        form.elements.project.value = project;
+        form.elements.source.value = location.origin + location.pathname;
+        const submit = form.querySelector('button[type=submit]');
+        const status = form.querySelector('.lead-status');
+        let endpoint = '';
+        section.replaceChildren(heading, form);
+        const configURL = new URL('lead-config.json', location.href);
+        fetch(configURL, {cache:'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined})
+            .then(r => r.ok ? r.json() : null)
+            .then(cfg => {
+                if (cfg && /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(cfg.endpoint || '')) endpoint = cfg.endpoint;
+            })
+            .catch(() => {})
+            .finally(() => {
+                submit.disabled = false;
+                submit.textContent = endpoint ? 'GỬI YÊU CẦU' : 'MỞ EMAIL ĐỂ GỬI';
+                status.textContent = endpoint ? 'Sau khi gửi, trang xác nhận sẽ thông báo kết quả tiếp nhận.' : 'Gửi qua email: ứng dụng email sẽ mở nội dung đã điền; vui lòng bấm Gửi trong email.';
+            });
+        form.addEventListener('submit', e => {
+            if (form.elements.website.value) { e.preventDefault(); return; }
+            if (new URLSearchParams(location.search).has('preview') || window.self !== window.top) {
+                e.preventDefault(); status.textContent = 'Đây là bản xem trước; yêu cầu chưa được gửi.'; return;
+            }
+            if (endpoint) {
+                form.action = endpoint;
+                submit.disabled = true;
+                status.textContent = 'Đang chuyển đến trang xác nhận…';
+                setTimeout(() => {submit.disabled = false;}, 5000);
+                return;
+            }
+            e.preventDefault();
+            const d = new FormData(form);
+            const subject = '[DREAMESE] Yêu cầu tư vấn - ' + project;
+            const body = ['Dự án: '+project, 'Họ tên: '+d.get('customer'), 'Điện thoại/Zalo: '+d.get('phone'), 'Email: '+d.get('email'), 'Dịch vụ: '+d.get('service'), 'Ngân sách: '+d.get('budget'), 'Nội dung: '+d.get('message'), 'Trang dự án: '+d.get('source')].join('\n');
+            location.href = 'mailto:dreamese.studio@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+            status.textContent = 'Vui lòng bấm Gửi trong ứng dụng email. Website chưa xác nhận yêu cầu đã được gửi.';
+        });
+    }
+
     function init() {
         normalizeProjectFooter();
+        initDreameseLeads();
         renderPartner();
         initSlider();
         initLightbox();
