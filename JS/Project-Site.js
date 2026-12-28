@@ -885,7 +885,7 @@
             <label>Dự án đang quan tâm<input name="project" readonly></label>
             <div class="lead-grid">
                 <label>Họ và tên *<input name="customer" autocomplete="name" required maxlength="100" placeholder="Tên của bạn"></label>
-                <label>Số điện thoại / Zalo *<input name="phone" type="tel" autocomplete="tel" required maxlength="25" pattern="[+0-9().\\s-]{8,25}" placeholder="Số điện thoại"></label>
+                <label>Số điện thoại / Zalo *<input name="phone" type="tel" autocomplete="tel" required maxlength="25" placeholder="Số điện thoại"></label>
             </div>
             <label>Email<input name="email" type="email" autocomplete="email" maxlength="150" placeholder="Địa chỉ email (không bắt buộc)"></label>
             <label>Dịch vụ quan tâm<select name="service" required><option value="">Chọn dịch vụ</option><option>Thiết kế kiến trúc</option><option>Thiết kế nội thất</option><option>Thiết kế cải tạo</option><option>Thiết kế kiến trúc &amp; nội thất</option><option>Tư vấn khác</option></select></label>
@@ -903,8 +903,8 @@
         const status = form.querySelector('.lead-status');
         let endpoint = '';
         section.replaceChildren(heading, form);
-        const configURL = new URL('lead-config.json', location.href);
-        fetch(configURL, {cache:'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined})
+        const configURL = new URL('lead-config.json', 'https://dreamese.github.io/temp_site/');
+        fetch(configURL, {cache:'no-store', signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined})
             .then(r => r.ok ? r.json() : null)
             .then(cfg => {
                 if (cfg && /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(cfg.endpoint || '')) endpoint = cfg.endpoint;
@@ -915,7 +915,15 @@
                 submit.textContent = endpoint ? 'GỬI YÊU CẦU' : 'MỞ EMAIL ĐỂ GỬI';
                 status.textContent = endpoint ? 'Sau khi gửi, trang xác nhận sẽ thông báo kết quả tiếp nhận.' : 'Gửi qua email: ứng dụng email sẽ mở nội dung đã điền; vui lòng bấm Gửi trong email.';
             });
+        const validatePhone = () => {
+            const phone = form.elements.phone;
+            const digits = phone.value.replace(/\D/g,'');
+            phone.setCustomValidity(!phone.value || (/^[+0-9().\s-]+$/.test(phone.value) && digits.length >= 8 && digits.length <= 15) ? '' : 'Vui lòng nhập số điện thoại hợp lệ (8–15 chữ số).');
+        };
+        form.elements.phone.addEventListener('input', validatePhone);
         form.addEventListener('submit', e => {
+            validatePhone();
+            if (!form.reportValidity()) { e.preventDefault(); return; }
             if (form.elements.website.value) { e.preventDefault(); return; }
             if (new URLSearchParams(location.search).has('preview') || window.self !== window.top) {
                 e.preventDefault(); status.textContent = 'Đây là bản xem trước; yêu cầu chưa được gửi.'; return;
